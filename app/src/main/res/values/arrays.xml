@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="product_categories">
+        <item>Select</item>
+        <item>Seating</item>
+        <item>Sofas</item>
+        <item>Tables</item>
+        <item>Storage</item>
+        <item>Lighting</item>
+        <item>Other</item>
+    </string-array>
+    <string-array name="product_conditions">
+        <item>Select</item>
+        <item>Like new</item>
+        <item>Good</item>
+        <item>Fair</item>
+    </string-array>
+    <string-array name="product_statuses">
+        <item>Available</item>
+        <item>Sold</item>
+        <item>Pending</item>
+    </string-array>
+</resources>
