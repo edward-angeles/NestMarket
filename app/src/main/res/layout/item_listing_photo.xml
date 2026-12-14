@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.imageview.ShapeableImageView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/imgPhoto"
+    android:layout_width="110dp"
+    android:layout_height="match_parent"
+    android:layout_marginEnd="8dp"
+    android:contentDescription="Selected listing photo"
+    android:scaleType="centerCrop"
+    app:shapeAppearanceOverlay="@style/RoundedImage10"
+    app:strokeColor="@color/accent_beige"
+    app:strokeWidth="1dp" />
