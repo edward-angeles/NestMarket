@@ -2,10 +2,14 @@ package com.example.nestmarket;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -16,11 +20,29 @@ public class SellerOrdersActivity extends AppCompatActivity implements SellerOrd
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_seller_orders);
+        applyScreenInsets(findViewById(R.id.sellerOrders));
 
         RecyclerView rvOrders = findViewById(R.id.rvOrders);
         rvOrders.setLayoutManager(new LinearLayoutManager(this));
         rvOrders.setAdapter(new SellerOrderAdapter(SellerSampleData.orders(), this));
         findViewById(R.id.btnBack).setOnClickListener(v -> finish());
+    }
+
+    private void applyScreenInsets(View root) {
+        int left = root.getPaddingLeft();
+        int top = root.getPaddingTop();
+        int right = root.getPaddingRight();
+        int bottom = root.getPaddingBottom();
+        ViewCompat.setOnApplyWindowInsetsListener(root, (view, insets) -> {
+            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            view.setPadding(
+                    left + bars.left,
+                    top + bars.top,
+                    right + bars.right,
+                    bottom + bars.bottom);
+            return insets;
+        });
+        ViewCompat.requestApplyInsets(root);
     }
 
     @Override

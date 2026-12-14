@@ -10,6 +10,9 @@ import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -32,6 +35,7 @@ public class SellerDashboard extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_seller_dashboard);
+        applyScreenInsets(findViewById(R.id.sellerDashboard));
 
         txtActiveCount = findViewById(R.id.txtActiveCount);
         txtEmptyListings = findViewById(R.id.txtEmptyListings);
@@ -53,6 +57,25 @@ public class SellerDashboard extends AppCompatActivity {
                 startActivity(new Intent(this, SellerProfileActivity.class)));
         cardPendingOrders.setOnClickListener(v ->
                 startActivity(new Intent(this, SellerOrdersActivity.class)));
+        findViewById(R.id.btnAddListing).setOnClickListener(v ->
+                startActivity(new Intent(this, AddProductActivity.class)));
+    }
+
+    private void applyScreenInsets(View root) {
+        int left = root.getPaddingLeft();
+        int top = root.getPaddingTop();
+        int right = root.getPaddingRight();
+        int bottom = root.getPaddingBottom();
+        ViewCompat.setOnApplyWindowInsetsListener(root, (view, insets) -> {
+            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            view.setPadding(
+                    left + bars.left,
+                    top + bars.top,
+                    right + bars.right,
+                    bottom + bars.bottom);
+            return insets;
+        });
+        ViewCompat.requestApplyInsets(root);
     }
 
     @Override
