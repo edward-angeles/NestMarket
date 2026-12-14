@@ -41,6 +41,8 @@ public class BuyerProfileActivity extends AppCompatActivity {
         btnEditProfile = findViewById(R.id.btnEditProfile);
         btnLogout = findViewById(R.id.btnLogout);
 
+        findViewById(R.id.btnBack).setOnClickListener(v -> finish());
+
         // Load user info
         loadBuyerProfile();
 

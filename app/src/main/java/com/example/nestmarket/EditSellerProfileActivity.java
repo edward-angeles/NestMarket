@@ -34,6 +34,7 @@ public class EditSellerProfileActivity extends AppCompatActivity {
         txtInitials = findViewById(R.id.txtInitials);
         EditText etFullName = findViewById(R.id.etFullName);
 
+        findViewById(R.id.btnBack).setOnClickListener(v -> finish());
         findViewById(R.id.btnChangePhoto).setOnClickListener(v -> pickPhoto.launch(
                 new PickVisualMediaRequest.Builder()
                         .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)

@@ -5,13 +5,17 @@
     android:layout_height="match_parent"
     android:background="@color/background"
     android:fillViewport="true"
+    android:fitsSystemWindows="true"
     tools:context=".ProductDetailActivity">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:paddingStart="@dimen/screen_margin"
+        android:paddingTop="20dp"
+        android:paddingEnd="@dimen/screen_margin"
+        android:paddingBottom="20dp">
 
         <!-- Back Button -->
         <TextView
@@ -147,6 +151,7 @@
             android:orientation="horizontal">
 
             <TextView
+                android:id="@+id/txtSellerInitial"
                 android:layout_width="48dp"
                 android:layout_height="48dp"
                 android:background="@drawable/bg_accent_button"

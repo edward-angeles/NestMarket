@@ -14,7 +14,7 @@ public class SellerProfileActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_seller_profile);
 
-        findViewById(R.id.btnHome).setOnClickListener(v -> openDashboard());
+        findViewById(R.id.btnBack).setOnClickListener(v -> finish());
         findViewById(R.id.rowListings).setOnClickListener(v ->
                 startActivity(new Intent(this, ViewSellerListingsActivity.class)));
         findViewById(R.id.rowOrders).setOnClickListener(v ->
@@ -28,11 +28,5 @@ public class SellerProfileActivity extends AppCompatActivity {
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
             startActivity(intent);
         });
-    }
-
-    private void openDashboard() {
-        Intent intent = new Intent(this, SellerDashboard.class);
-        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-        startActivity(intent);
     }
 }

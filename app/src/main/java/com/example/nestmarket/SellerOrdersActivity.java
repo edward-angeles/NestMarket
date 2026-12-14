@@ -20,6 +20,7 @@ public class SellerOrdersActivity extends AppCompatActivity implements SellerOrd
         RecyclerView rvOrders = findViewById(R.id.rvOrders);
         rvOrders.setLayoutManager(new LinearLayoutManager(this));
         rvOrders.setAdapter(new SellerOrderAdapter(SellerSampleData.orders(), this));
+        findViewById(R.id.btnBack).setOnClickListener(v -> finish());
     }
 
     @Override

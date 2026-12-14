@@ -48,6 +48,7 @@ public class OrderDetailsActivity extends AppCompatActivity {
 
         highlightStep(order.status);
 
+        findViewById(R.id.btnBack).setOnClickListener(v -> finish());
         findViewById(R.id.tvViewListing).setOnClickListener(v ->
                 startActivity(new Intent(this, ViewListingDetailsActivity.class)));
         findViewById(R.id.tvContact).setOnClickListener(v ->

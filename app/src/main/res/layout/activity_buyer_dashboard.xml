@@ -4,13 +4,17 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/background"
-    android:fillViewport="true">
+    android:fillViewport="true"
+    android:fitsSystemWindows="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:paddingStart="@dimen/screen_margin"
+        android:paddingTop="20dp"
+        android:paddingEnd="@dimen/screen_margin"
+        android:paddingBottom="20dp">
 
         <!-- TOP GREETING -->
         <LinearLayout
@@ -182,6 +186,16 @@
             android:textSize="17sp"
             android:textStyle="bold"
             android:textColor="@color/main_text"/>
+
+        <TextView
+            android:id="@+id/txtEmptyProducts"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="No listings yet."
+            android:textColor="@color/secondary_text"
+            android:textSize="14sp"
+            android:visibility="gone"/>
 
         <!-- PRODUCT RECYCLER VIEW -->
         <androidx.recyclerview.widget.RecyclerView

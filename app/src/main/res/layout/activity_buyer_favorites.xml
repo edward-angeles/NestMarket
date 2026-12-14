@@ -5,7 +5,11 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:background="@color/background"
-    android:padding="20dp"
+    android:fitsSystemWindows="true"
+    android:paddingStart="@dimen/screen_margin"
+    android:paddingTop="20dp"
+    android:paddingEnd="@dimen/screen_margin"
+    android:paddingBottom="20dp"
     tools:context=".BuyerFavoritesActivity">
 
     <LinearLayout
