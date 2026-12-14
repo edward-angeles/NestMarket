@@ -8,6 +8,8 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.imageview.ShapeableImageView;
+
 import java.util.List;
 
 public class SellerListingGridAdapter extends RecyclerView.Adapter<SellerListingGridAdapter.Holder> {
@@ -35,9 +37,10 @@ public class SellerListingGridAdapter extends RecyclerView.Adapter<SellerListing
     @Override
     public void onBindViewHolder(@NonNull Holder holder, int position) {
         Listing listing = listings.get(position);
-        holder.txtName.setText("Item name");
-        holder.txtPrice.setText("Price");
+        holder.txtName.setText(listing.title);
+        holder.txtPrice.setText(listing.displayPrice());
         holder.txtStatus.setText(listing.status);
+        ListingImages.load(holder.imgListing, listing.firstImageUrl());
         holder.itemView.setOnClickListener(v -> listener.onListingClick(listing));
     }
 
@@ -47,12 +50,14 @@ public class SellerListingGridAdapter extends RecyclerView.Adapter<SellerListing
     }
 
     static class Holder extends RecyclerView.ViewHolder {
+        final ShapeableImageView imgListing;
         final TextView txtName;
         final TextView txtPrice;
         final TextView txtStatus;
 
         Holder(@NonNull View itemView) {
             super(itemView);
+            imgListing = itemView.findViewById(R.id.imgListing);
             txtName = itemView.findViewById(R.id.txtName);
             txtPrice = itemView.findViewById(R.id.txtPrice);
             txtStatus = itemView.findViewById(R.id.txtStatus);

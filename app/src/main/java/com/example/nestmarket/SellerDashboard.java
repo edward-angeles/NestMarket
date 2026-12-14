@@ -2,17 +2,30 @@ package com.example.nestmarket;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import android.widget.ImageView;
-import android.widget.LinearLayout;
-import android.widget.TextView;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+
+import java.util.Collections;
+import java.util.List;
 
 public class SellerDashboard extends AppCompatActivity {
+
+    private final ListingRepository listings = new ListingRepository();
+
+    private TextView txtActiveCount;
+    private TextView txtEmptyListings;
+    private ListingAdapter listingAdapter;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -20,31 +33,78 @@ public class SellerDashboard extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_seller_dashboard);
 
-        TextView txtActiveCount = findViewById(R.id.txtActiveCount);
+        txtActiveCount = findViewById(R.id.txtActiveCount);
+        txtEmptyListings = findViewById(R.id.txtEmptyListings);
         TextView txtPendingCount = findViewById(R.id.txtPendingCount);
         ImageView imgProfile = findViewById(R.id.imgProfile);
         LinearLayout cardPendingOrders = findViewById(R.id.cardPendingOrders);
         RecyclerView rvListings = findViewById(R.id.rvListings);
 
-        txtActiveCount.setText(String.valueOf(SellerSampleData.activeListingCount()));
         txtPendingCount.setText(String.valueOf(SellerSampleData.pendingOrderCount()));
-
         rvListings.setLayoutManager(new LinearLayoutManager(this));
-        rvListings.setAdapter(new ListingAdapter(SellerSampleData.listings(), listing -> {
+        listingAdapter = new ListingAdapter(Collections.emptyList(), listing -> {
             Intent intent = new Intent(this, EditProductActivity.class);
-            intent.putExtra("title", listing.title);
-            intent.putExtra("price", listing.price);
-            intent.putExtra("status", listing.status);
-            intent.putExtra("category", listing.category);
-            intent.putExtra("condition", listing.condition);
-            intent.putExtra("description", listing.description);
-            intent.putExtra("pickupArea", listing.pickupArea);
+            intent.putExtra(Listing.EXTRA_ID, listing.id);
             startActivity(intent);
-        }));
+        });
+        rvListings.setAdapter(listingAdapter);
 
         imgProfile.setOnClickListener(v ->
                 startActivity(new Intent(this, SellerProfileActivity.class)));
         cardPendingOrders.setOnClickListener(v ->
                 startActivity(new Intent(this, SellerOrdersActivity.class)));
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        loadListings();
+    }
+
+    private void loadListings() {
+        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        if (user == null) {
+            showListings(Collections.emptyList());
+            return;
+        }
+        listings.listingsForSeller(user.getUid(), new ListingRepository.ListingsCallback() {
+            @Override
+            public void onResult(List<Listing> result) {
+                if (isFinishing()) {
+                    return;
+                }
+                showListings(result);
+            }
+
+            @Override
+            public void onError(Exception error) {
+                if (isFinishing()) {
+                    return;
+                }
+                Toast.makeText(SellerDashboard.this, message(error), Toast.LENGTH_LONG).show();
+            }
+        });
+    }
+
+    private void showListings(List<Listing> result) {
+        int active = 0;
+        for (Listing listing : result) {
+            if ("Active".equals(listing.status)) {
+                active++;
+            }
+        }
+        txtActiveCount.setText(String.valueOf(active));
+        listingAdapter = new ListingAdapter(result, listing -> {
+            Intent intent = new Intent(this, EditProductActivity.class);
+            intent.putExtra(Listing.EXTRA_ID, listing.id);
+            startActivity(intent);
+        });
+        RecyclerView rvListings = findViewById(R.id.rvListings);
+        rvListings.setAdapter(listingAdapter);
+        txtEmptyListings.setVisibility(result.isEmpty() ? View.VISIBLE : View.GONE);
+    }
+
+    private String message(Exception error) {
+        return error.getMessage() == null ? "Could not load listings." : error.getMessage();
     }
 }

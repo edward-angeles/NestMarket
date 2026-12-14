@@ -1,7 +1,18 @@
 package com.example.nestmarket;
 
+import com.google.firebase.Timestamp;
+import com.google.firebase.firestore.DocumentSnapshot;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
 public class Listing {
 
+    public static final String EXTRA_ID = "listingId";
+
+    public final String id;
+    public final String sellerId;
     public final String title;
     public final String price;
     public final String status;
@@ -9,15 +20,73 @@ public class Listing {
     public final String condition;
     public final String description;
     public final String pickupArea;
+    public final List<String> imageUrls;
+    public final long createdAtMillis;
 
     public Listing(String title, String price, String status, String category,
                    String condition, String description, String pickupArea) {
-        this.title = title;
-        this.price = price;
-        this.status = status;
-        this.category = category;
-        this.condition = condition;
-        this.description = description;
-        this.pickupArea = pickupArea;
+        this(null, null, title, price, status, category, condition, description,
+                pickupArea, Collections.emptyList(), 0L);
+    }
+
+    public Listing(String id, String sellerId, String title, String price, String status,
+                   String category, String condition, String description, String pickupArea,
+                   List<String> imageUrls, long createdAtMillis) {
+        this.id = id;
+        this.sellerId = sellerId;
+        this.title = title == null ? "" : title;
+        this.price = price == null ? "" : price;
+        this.status = status == null ? "" : status;
+        this.category = category == null ? "" : category;
+        this.condition = condition == null ? "" : condition;
+        this.description = description == null ? "" : description;
+        this.pickupArea = pickupArea == null ? "" : pickupArea;
+        this.imageUrls = imageUrls == null ? Collections.emptyList() : imageUrls;
+        this.createdAtMillis = createdAtMillis;
+    }
+
+    public static Listing fromDocument(DocumentSnapshot document) {
+        long createdAt = 0L;
+        Timestamp timestamp = document.getTimestamp("createdAt");
+        if (timestamp != null) {
+            createdAt = timestamp.toDate().getTime();
+        }
+        return new Listing(
+                document.getId(),
+                document.getString("sellerId"),
+                document.getString("title"),
+                document.getString("price"),
+                document.getString("status"),
+                document.getString("category"),
+                document.getString("condition"),
+                document.getString("description"),
+                document.getString("pickupArea"),
+                stringList(document.get("imageUrls")),
+                createdAt
+        );
+    }
+
+    public String displayPrice() {
+        if (price.isEmpty() || price.startsWith("$")) {
+            return price;
+        }
+        return "$" + price;
+    }
+
+    public String firstImageUrl() {
+        return imageUrls.isEmpty() ? "" : imageUrls.get(0);
+    }
+
+    private static List<String> stringList(Object raw) {
+        List<String> urls = new ArrayList<>();
+        if (!(raw instanceof List)) {
+            return urls;
+        }
+        for (Object item : (List<?>) raw) {
+            if (item != null) {
+                urls.add(String.valueOf(item));
+            }
+        }
+        return urls;
     }
 }

@@ -41,8 +41,9 @@ public class ListingAdapter extends RecyclerView.Adapter<ListingAdapter.Holder> 
     public void onBindViewHolder(@NonNull Holder holder, int position) {
         Listing listing = listings.get(position);
         holder.txtName.setText(listing.title);
-        holder.txtPrice.setText(listing.price);
+        holder.txtPrice.setText(listing.displayPrice());
         holder.txtStatus.setText(listing.status);
+        ListingImages.load(holder.imgListing, listing.firstImageUrl());
         holder.txtStatus.setBackgroundTintList(ColorStateList.valueOf(
                 ContextCompat.getColor(holder.itemView.getContext(), statusColor(listing.status))));
         holder.divider.setVisibility(position == listings.size() - 1 ? View.GONE : View.VISIBLE);

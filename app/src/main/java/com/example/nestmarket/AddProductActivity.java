@@ -18,18 +18,27 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.button.MaterialButton;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class AddProductActivity extends AppCompatActivity {
 
-    // Photos chosen for this listing. These Uris are what get uploaded to Firebase Storage.
     private final List<Uri> listingPhotos = new ArrayList<>();
     private final PhotoAdapter photoAdapter = new PhotoAdapter();
+    private final ListingRepository listings = new ListingRepository();
 
     private RecyclerView rvPhotos;
     private MaterialButton btnAddPhoto;
+    private MaterialButton btnPost;
+    private EditText etTitle;
+    private EditText etPrice;
+    private EditText etDescription;
+    private EditText etPickup;
+    private Spinner spCategory;
+    private Spinner spCondition;
 
     private final ActivityResultLauncher<PickVisualMediaRequest> pickPhotos =
             registerForActivityResult(new ActivityResultContracts.PickMultipleVisualMedia(8), uris -> {
@@ -48,30 +57,85 @@ public class AddProductActivity extends AppCompatActivity {
 
         rvPhotos = findViewById(R.id.rvPhotos);
         btnAddPhoto = findViewById(R.id.btnAddPhoto);
-        EditText etTitle = findViewById(R.id.etTitle);
+        btnPost = findViewById(R.id.btnPost);
+        etTitle = findViewById(R.id.etTitle);
+        etPrice = findViewById(R.id.etPrice);
+        etDescription = findViewById(R.id.etDescription);
+        etPickup = findViewById(R.id.etPickup);
+        spCategory = findViewById(R.id.spCategory);
+        spCondition = findViewById(R.id.spCondition);
 
         rvPhotos.setLayoutManager(new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false));
         rvPhotos.setAdapter(photoAdapter);
 
-        setupSpinner(findViewById(R.id.spCategory), R.array.product_categories, "Select");
-        setupSpinner(findViewById(R.id.spCondition), R.array.product_conditions, "Select");
+        setupSpinner(spCategory, R.array.product_categories, "Select");
+        setupSpinner(spCondition, R.array.product_conditions, "Select");
 
         findViewById(R.id.btnBack).setOnClickListener(v -> finish());
         findViewById(R.id.btnCancel).setOnClickListener(v -> finish());
         btnAddPhoto.setOnClickListener(v -> pickPhotos.launch(new PickVisualMediaRequest.Builder()
                 .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
                 .build()));
-        findViewById(R.id.btnPost).setOnClickListener(v -> {
-            if (TextUtils.isEmpty(etTitle.getText().toString().trim())) {
-                Toast.makeText(this, "Add a title before posting.", Toast.LENGTH_SHORT).show();
-                return;
-            }
-            String photoNote = listingPhotos.isEmpty()
-                    ? "Listing ready. Add photos to save them in Firebase."
-                    : listingPhotos.size() + " photo(s) ready to save in Firebase.";
-            Toast.makeText(this, photoNote, Toast.LENGTH_SHORT).show();
-            finish();
-        });
+        btnPost.setOnClickListener(v -> postListing());
+    }
+
+    private void postListing() {
+        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        String title = etTitle.getText().toString().trim();
+        String price = etPrice.getText().toString().trim();
+        String category = selected(spCategory);
+        String condition = selected(spCondition);
+        if (user == null) {
+            Toast.makeText(this, "Sign in before posting a listing.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (TextUtils.isEmpty(title)) {
+            Toast.makeText(this, "Add a title before posting.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (TextUtils.isEmpty(price)) {
+            Toast.makeText(this, "Add a price before posting.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if ("Select".equals(category) || "Select".equals(condition)) {
+            Toast.makeText(this, "Choose a category and condition.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        btnPost.setEnabled(false);
+        btnPost.setText("Posting...");
+        listings.create(
+                user.getUid(),
+                title,
+                price,
+                category,
+                condition,
+                etDescription.getText().toString().trim(),
+                etPickup.getText().toString().trim(),
+                new ArrayList<>(listingPhotos),
+                new ListingRepository.WriteCallback() {
+                    @Override
+                    public void onSuccess(String listingId) {
+                        Toast.makeText(AddProductActivity.this, "Listing posted.", Toast.LENGTH_SHORT).show();
+                        finish();
+                    }
+
+                    @Override
+                    public void onError(Exception error) {
+                        btnPost.setEnabled(true);
+                        btnPost.setText("Post Listing");
+                        String message = error.getMessage() == null
+                                ? "Could not post this listing."
+                                : error.getMessage();
+                        Toast.makeText(AddProductActivity.this, message, Toast.LENGTH_LONG).show();
+                    }
+                }
+        );
+    }
+
+    private String selected(Spinner spinner) {
+        Object item = spinner.getSelectedItem();
+        return item == null ? "" : item.toString();
     }
 
     private void showPhotos() {

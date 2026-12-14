@@ -18,6 +18,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.button.MaterialButton;
 import com.google.android.material.imageview.ShapeableImageView;
 
 import java.util.ArrayList;
@@ -26,10 +27,22 @@ import java.util.List;
 public class EditProductActivity extends AppCompatActivity {
 
     private final List<Uri> listingPhotos = new ArrayList<>();
+    private final List<String> existingImageUrls = new ArrayList<>();
     private final PhotoAdapter extraPhotos = new PhotoAdapter();
+    private final ListingRepository listings = new ListingRepository();
 
     private ShapeableImageView imgProduct;
     private RecyclerView rvPhotos;
+    private MaterialButton btnSave;
+    private EditText etTitle;
+    private EditText etPrice;
+    private EditText etDescription;
+    private EditText etPickup;
+    private Spinner spCondition;
+    private Spinner spCategory;
+    private Spinner spStatus;
+    private String listingId;
+    private String sellerId;
 
     private final ActivityResultLauncher<PickVisualMediaRequest> pickPhotos =
             registerForActivityResult(new ActivityResultContracts.PickMultipleVisualMedia(8), uris -> {
@@ -48,27 +61,14 @@ public class EditProductActivity extends AppCompatActivity {
 
         imgProduct = findViewById(R.id.imgProduct);
         rvPhotos = findViewById(R.id.rvPhotos);
-        EditText etTitle = findViewById(R.id.etTitle);
-        EditText etPrice = findViewById(R.id.etPrice);
-        EditText etDescription = findViewById(R.id.etDescription);
-        EditText etPickup = findViewById(R.id.etPickup);
-        Spinner spCondition = findViewById(R.id.spCondition);
-        Spinner spCategory = findViewById(R.id.spCategory);
-        Spinner spStatus = findViewById(R.id.spStatus);
-
-        Intent intent = getIntent();
-        etTitle.setText(textExtra(intent, "title", etTitle.getText().toString()));
-        etPrice.setText(numericPrice(textExtra(intent, "price", etPrice.getText().toString())));
-        etDescription.setText(textExtra(intent, "description", etDescription.getText().toString()));
-        etPickup.setText(textExtra(intent, "pickupArea", etPickup.getText().toString()));
-
-        setupSpinner(spCategory, R.array.product_categories, textExtra(intent, "category", "Seating"));
-        setupSpinner(spCondition, R.array.product_conditions, textExtra(intent, "condition", "Like new"));
-        String status = textExtra(intent, "status", "Available");
-        if ("Active".equals(status)) {
-            status = "Available";
-        }
-        setupSpinner(spStatus, R.array.product_statuses, status);
+        btnSave = findViewById(R.id.btnSave);
+        etTitle = findViewById(R.id.etTitle);
+        etPrice = findViewById(R.id.etPrice);
+        etDescription = findViewById(R.id.etDescription);
+        etPickup = findViewById(R.id.etPickup);
+        spCondition = findViewById(R.id.spCondition);
+        spCategory = findViewById(R.id.spCategory);
+        spStatus = findViewById(R.id.spStatus);
 
         rvPhotos.setLayoutManager(new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false));
         rvPhotos.setAdapter(extraPhotos);
@@ -76,14 +76,101 @@ public class EditProductActivity extends AppCompatActivity {
         findViewById(R.id.btnBack).setOnClickListener(v -> finish());
         findViewById(R.id.btnCancel).setOnClickListener(v -> finish());
         findViewById(R.id.btnAddPhoto).setOnClickListener(v -> pickPhotos.launch(imageRequest()));
-        findViewById(R.id.btnSave).setOnClickListener(v -> {
-            if (TextUtils.isEmpty(etTitle.getText().toString().trim())) {
-                Toast.makeText(this, "Add a title before saving.", Toast.LENGTH_SHORT).show();
-                return;
+        btnSave.setOnClickListener(v -> saveListing());
+
+        listingId = getIntent().getStringExtra(Listing.EXTRA_ID);
+        if (TextUtils.isEmpty(listingId)) {
+            fillFromIntent(getIntent());
+            return;
+        }
+        listings.get(listingId, new ListingRepository.ListingCallback() {
+            @Override
+            public void onResult(Listing listing) {
+                if (!isFinishing()) {
+                    fill(listing);
+                }
             }
-            Toast.makeText(this, "Changes saved.", Toast.LENGTH_SHORT).show();
-            finish();
+
+            @Override
+            public void onError(Exception error) {
+                if (isFinishing()) {
+                    return;
+                }
+                Toast.makeText(EditProductActivity.this, message(error), Toast.LENGTH_LONG).show();
+            }
         });
+    }
+
+    private void fill(Listing listing) {
+        sellerId = listing.sellerId;
+        existingImageUrls.clear();
+        existingImageUrls.addAll(listing.imageUrls);
+        etTitle.setText(listing.title);
+        etPrice.setText(numericPrice(listing.price));
+        etDescription.setText(listing.description);
+        etPickup.setText(listing.pickupArea);
+        setupSpinner(spCategory, R.array.product_categories, listing.category);
+        setupSpinner(spCondition, R.array.product_conditions, listing.condition);
+        String status = "Active".equals(listing.status) ? "Available" : listing.status;
+        setupSpinner(spStatus, R.array.product_statuses, status);
+        if (listingPhotos.isEmpty()) {
+            ListingImages.load(imgProduct, listing.firstImageUrl());
+        }
+    }
+
+    private void fillFromIntent(Intent intent) {
+        etTitle.setText(textExtra(intent, "title", ""));
+        etPrice.setText(numericPrice(textExtra(intent, "price", "")));
+        etDescription.setText(textExtra(intent, "description", ""));
+        etPickup.setText(textExtra(intent, "pickupArea", ""));
+        setupSpinner(spCategory, R.array.product_categories, textExtra(intent, "category", "Seating"));
+        setupSpinner(spCondition, R.array.product_conditions, textExtra(intent, "condition", "Like new"));
+        String status = textExtra(intent, "status", "Available");
+        if ("Active".equals(status)) {
+            status = "Available";
+        }
+        setupSpinner(spStatus, R.array.product_statuses, status);
+    }
+
+    private void saveListing() {
+        String title = etTitle.getText().toString().trim();
+        if (TextUtils.isEmpty(title)) {
+            Toast.makeText(this, "Add a title before saving.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (TextUtils.isEmpty(listingId) || TextUtils.isEmpty(sellerId)) {
+            Toast.makeText(this, "This listing is not saved yet.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        btnSave.setEnabled(false);
+        btnSave.setText("Saving...");
+        listings.update(
+                listingId,
+                sellerId,
+                title,
+                etPrice.getText().toString().trim(),
+                selected(spStatus),
+                selected(spCategory),
+                selected(spCondition),
+                etDescription.getText().toString().trim(),
+                etPickup.getText().toString().trim(),
+                new ArrayList<>(existingImageUrls),
+                new ArrayList<>(listingPhotos),
+                new ListingRepository.WriteCallback() {
+                    @Override
+                    public void onSuccess(String id) {
+                        Toast.makeText(EditProductActivity.this, "Changes saved.", Toast.LENGTH_SHORT).show();
+                        finish();
+                    }
+
+                    @Override
+                    public void onError(Exception error) {
+                        btnSave.setEnabled(true);
+                        btnSave.setText("Save changes");
+                        Toast.makeText(EditProductActivity.this, message(error), Toast.LENGTH_LONG).show();
+                    }
+                }
+        );
     }
 
     private void showPhotos() {
@@ -118,6 +205,11 @@ public class EditProductActivity extends AppCompatActivity {
         }
     }
 
+    private String selected(Spinner spinner) {
+        Object item = spinner.getSelectedItem();
+        return item == null ? "" : item.toString();
+    }
+
     private String textExtra(Intent intent, String key, String fallback) {
         String value = intent.getStringExtra(key);
         return TextUtils.isEmpty(value) ? fallback : value;
@@ -132,5 +224,9 @@ public class EditProductActivity extends AppCompatActivity {
             return cleaned;
         }
         return price;
+    }
+
+    private String message(Exception error) {
+        return error.getMessage() == null ? "Could not save this listing." : error.getMessage();
     }
 }
