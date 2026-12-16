@@ -1,5 +1,7 @@
 package com.example.nestmarket;
 
+import com.example.nestmarket.data.models.Listing;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;

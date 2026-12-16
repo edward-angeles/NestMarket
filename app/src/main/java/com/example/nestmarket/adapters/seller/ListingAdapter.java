@@ -1,27 +1,32 @@
 package com.example.nestmarket;
 
+import android.content.res.ColorStateList;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.nestmarket.data.models.Listing;
+import com.example.nestmarket.utils.ListingImages;
+import com.google.android.material.button.MaterialButton;
 import com.google.android.material.imageview.ShapeableImageView;
 
 import java.util.List;
 
-public class SellerListingGridAdapter extends RecyclerView.Adapter<SellerListingGridAdapter.Holder> {
+public class ListingAdapter extends RecyclerView.Adapter<ListingAdapter.Holder> {
 
-    public interface Listener {
-        void onListingClick(Listing listing);
+    public interface OnEditListener {
+        void onEdit(Listing listing);
     }
 
     private final List<Listing> listings;
-    private final Listener listener;
+    private final OnEditListener listener;
 
-    public SellerListingGridAdapter(List<Listing> listings, Listener listener) {
+    public ListingAdapter(List<Listing> listings, OnEditListener listener) {
         this.listings = listings;
         this.listener = listener;
     }
@@ -30,7 +35,7 @@ public class SellerListingGridAdapter extends RecyclerView.Adapter<SellerListing
     @Override
     public Holder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         View view = LayoutInflater.from(parent.getContext())
-                .inflate(R.layout.item_seller_listing_grid, parent, false);
+                .inflate(R.layout.item_seller_listing, parent, false);
         return new Holder(view);
     }
 
@@ -41,7 +46,10 @@ public class SellerListingGridAdapter extends RecyclerView.Adapter<SellerListing
         holder.txtPrice.setText(listing.displayPrice());
         holder.txtStatus.setText(listing.status);
         ListingImages.load(holder.imgListing, listing.firstImageUrl());
-        holder.itemView.setOnClickListener(v -> listener.onListingClick(listing));
+        holder.txtStatus.setBackgroundTintList(ColorStateList.valueOf(
+                ContextCompat.getColor(holder.itemView.getContext(), statusColor(listing.status))));
+        holder.divider.setVisibility(position == listings.size() - 1 ? View.GONE : View.VISIBLE);
+        holder.btnEdit.setOnClickListener(v -> listener.onEdit(listing));
     }
 
     @Override
@@ -49,11 +57,23 @@ public class SellerListingGridAdapter extends RecyclerView.Adapter<SellerListing
         return listings.size();
     }
 
+    private int statusColor(String status) {
+        if ("Active".equals(status)) {
+            return R.color.status_active;
+        }
+        if ("Sold".equals(status)) {
+            return R.color.status_sold;
+        }
+        return R.color.status_sold;
+    }
+
     static class Holder extends RecyclerView.ViewHolder {
         final ShapeableImageView imgListing;
         final TextView txtName;
         final TextView txtPrice;
         final TextView txtStatus;
+        final MaterialButton btnEdit;
+        final View divider;
 
         Holder(@NonNull View itemView) {
             super(itemView);
@@ -61,6 +81,8 @@ public class SellerListingGridAdapter extends RecyclerView.Adapter<SellerListing
             txtName = itemView.findViewById(R.id.txtName);
             txtPrice = itemView.findViewById(R.id.txtPrice);
             txtStatus = itemView.findViewById(R.id.txtStatus);
+            btnEdit = itemView.findViewById(R.id.btnEdit);
+            divider = itemView.findViewById(R.id.divider);
         }
     }
 }
