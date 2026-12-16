@@ -1,4 +1,4 @@
-package com.example.nestmarket;
+package com.example.nestmarket.seller.dashboard;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -16,6 +16,15 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.nestmarket.seller.listings.EditProductActivity;
+import com.example.nestmarket.data.models.Listing;
+import com.example.nestmarket.adapters.seller.ListingAdapter;
+import com.example.nestmarket.data.repositories.ListingRepository;
+import com.example.nestmarket.R;
+import com.example.nestmarket.seller.orders.SellerOrdersActivity;
+import com.example.nestmarket.seller.profile.SellerProfileActivity;
+import com.example.nestmarket.data.sample.SellerSampleData;
+import com.example.nestmarket.seller.listings.AddProductActivity;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 

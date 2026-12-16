@@ -9,7 +9,7 @@
     android:paddingStart="@dimen/screen_margin"
     android:paddingTop="28dp"
     android:paddingEnd="@dimen/screen_margin"
-    tools:context=".SellerDashboard">
+    tools:context=".seller.dashboard.SellerDashboard">
 
     <LinearLayout
         android:layout_width="match_parent"

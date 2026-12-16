@@ -1,6 +1,7 @@
-package com.example.nestmarket;
+package com.example.nestmarket.data.sample;
 
 import com.example.nestmarket.data.models.Listing;
+import com.example.nestmarket.data.models.SellerOrder;
 
 import java.util.ArrayList;
 import java.util.Arrays;

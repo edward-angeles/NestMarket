@@ -1,4 +1,4 @@
-package com.example.nestmarket.adapters;
+package com.example.nestmarket.adapters.seller;
 
 import android.net.Uri;
 import android.view.LayoutInflater;

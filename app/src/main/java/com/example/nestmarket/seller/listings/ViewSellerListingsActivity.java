@@ -1,4 +1,4 @@
-package com.example.nestmarket;
+package com.example.nestmarket.seller.listings;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -11,6 +11,10 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.nestmarket.data.models.Listing;
+import com.example.nestmarket.data.repositories.ListingRepository;
+import com.example.nestmarket.R;
+import com.example.nestmarket.adapters.seller.SellerListingGridAdapter;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 

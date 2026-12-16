@@ -1,4 +1,4 @@
-package com.example.nestmarket;
+package com.example.nestmarket.seller.listings;
 
 import android.os.Bundle;
 import android.widget.TextView;
@@ -7,6 +7,10 @@ import android.widget.Toast;
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.example.nestmarket.data.models.Listing;
+import com.example.nestmarket.utils.ListingImages;
+import com.example.nestmarket.data.repositories.ListingRepository;
+import com.example.nestmarket.R;
 import com.google.android.material.imageview.ShapeableImageView;
 
 public class ViewListingDetailsActivity extends AppCompatActivity {

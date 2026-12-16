@@ -1,4 +1,4 @@
-package com.example.nestmarket;
+package com.example.nestmarket.adapters.seller;
 
 import android.content.res.ColorStateList;
 import android.view.LayoutInflater;
@@ -10,6 +10,7 @@ import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.nestmarket.R;
 import com.example.nestmarket.data.models.Listing;
 import com.example.nestmarket.utils.ListingImages;
 import com.google.android.material.button.MaterialButton;

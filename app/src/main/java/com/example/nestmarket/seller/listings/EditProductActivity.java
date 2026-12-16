@@ -1,4 +1,4 @@
-package com.example.nestmarket;
+package com.example.nestmarket.seller.listings;
 
 import android.content.Intent;
 import android.net.Uri;
@@ -18,6 +18,11 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.nestmarket.data.models.Listing;
+import com.example.nestmarket.utils.ListingImages;
+import com.example.nestmarket.data.repositories.ListingRepository;
+import com.example.nestmarket.adapters.seller.PhotoAdapter;
+import com.example.nestmarket.R;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.imageview.ShapeableImageView;
 

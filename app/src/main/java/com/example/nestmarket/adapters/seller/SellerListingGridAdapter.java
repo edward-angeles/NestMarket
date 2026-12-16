@@ -1,4 +1,4 @@
-package com.example.nestmarket;
+package com.example.nestmarket.adapters.seller;
 
 import android.view.LayoutInflater;
 import android.view.View;
@@ -8,6 +8,7 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.nestmarket.R;
 import com.example.nestmarket.data.models.Listing;
 import com.example.nestmarket.utils.ListingImages;
 import com.google.android.material.imageview.ShapeableImageView;

@@ -1,4 +1,4 @@
-package com.example.nestmarket;
+package com.example.nestmarket.seller.orders;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -11,6 +11,8 @@ import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.example.nestmarket.R;
+import com.example.nestmarket.data.models.SellerOrder;
 import com.example.nestmarket.seller.listings.ViewListingDetailsActivity;
 
 public class OrderDetailsActivity extends AppCompatActivity {

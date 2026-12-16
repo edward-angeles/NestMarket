@@ -1,4 +1,4 @@
-package com.example.nestmarket;
+package com.example.nestmarket.seller.orders;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -12,6 +12,11 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+
+import com.example.nestmarket.R;
+import com.example.nestmarket.data.models.SellerOrder;
+import com.example.nestmarket.adapters.seller.SellerOrderAdapter;
+import com.example.nestmarket.data.sample.SellerSampleData;
 
 public class SellerOrdersActivity extends AppCompatActivity implements SellerOrderAdapter.Listener {
 

@@ -1,6 +1,8 @@
-package com.example.nestmarket;
+package com.example.nestmarket.data.models;
 
 import android.content.Intent;
+
+import com.example.nestmarket.data.sample.SellerSampleData;
 
 public class SellerOrder {
 

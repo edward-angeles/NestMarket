@@ -1,10 +1,16 @@
-package com.example.nestmarket;
+package com.example.nestmarket.seller.profile;
 
 import android.content.Intent;
 import android.os.Bundle;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
+
+import com.example.nestmarket.authentication.LoginActivity;
+import com.example.nestmarket.R;
+import com.example.nestmarket.seller.orders.SellerOrdersActivity;
+import com.example.nestmarket.seller.listings.ViewSellerListingsActivity;
+import com.example.nestmarket.seller.listings.AddProductActivity;
 
 public class SellerProfileActivity extends AppCompatActivity {
 
