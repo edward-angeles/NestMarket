@@ -10,7 +10,7 @@
     android:paddingTop="20dp"
     android:paddingEnd="@dimen/screen_margin"
     android:paddingBottom="20dp"
-    tools:context=".BuyerFavoritesActivity">
+    tools:context=".buyer.favorites.BuyerFavoritesActivity">
 
     <LinearLayout
         android:layout_width="match_parent"

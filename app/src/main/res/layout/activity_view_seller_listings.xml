@@ -9,7 +9,7 @@
     android:paddingStart="@dimen/screen_margin"
     android:paddingTop="16dp"
     android:paddingEnd="@dimen/screen_margin"
-    tools:context=".ViewSellerListingsActivity">
+    tools:context=".seller.listings.ViewSellerListingsActivity">
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnBack"

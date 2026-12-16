@@ -6,7 +6,7 @@
     android:background="@color/background"
     android:fillViewport="true"
     android:fitsSystemWindows="true"
-    tools:context=".ProductDetailActivity">
+    tools:context=".buyer.products.ProductDetailActivity">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -17,7 +17,7 @@
         android:paddingEnd="@dimen/screen_margin"
         android:paddingBottom="20dp">
 
-        <!-- Back Button -->
+
         <TextView
             android:id="@+id/btnBack"
             android:layout_width="wrap_content"
@@ -27,7 +27,7 @@
             android:textSize="16sp"
             android:layout_marginBottom="16dp" />
 
-        <!-- Product Image -->
+
         <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="260dp">
@@ -55,7 +55,7 @@
 
         </FrameLayout>
 
-        <!-- Product Name and Price -->
+
         <TextView
             android:id="@+id/txtProductName"
             android:layout_width="match_parent"
@@ -78,7 +78,7 @@
             android:textSize="22sp"
             android:textStyle="bold" />
 
-        <!-- Condition and Location -->
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -110,7 +110,7 @@
 
         </LinearLayout>
 
-        <!-- Description -->
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -131,7 +131,6 @@
             android:textSize="14sp"
             android:lineSpacingExtra="5dp" />
 
-        <!-- Seller Information -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -189,7 +188,6 @@
             </LinearLayout>
         </LinearLayout>
 
-        <!-- Add to Cart -->
         <Button
             android:id="@+id/btnAddToCart"
             android:layout_width="match_parent"
@@ -202,7 +200,6 @@
             android:textColor="@color/card_white"
             android:textSize="16sp" />
 
-        <!-- Add to Wishlist -->
         <Button
             android:id="@+id/btnAddToWishlist"
             android:layout_width="match_parent"

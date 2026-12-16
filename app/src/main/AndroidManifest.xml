@@ -2,9 +2,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <uses-permission android:name="android.permission.ACCEPT_HANDOVER"></uses-permission>
+    <uses-permission android:name="android.permission.ACCEPT_HANDOVER" />
+    <uses-permission android:name="android.permission.INTERNET" />
 
     <application
+        android:name=".NestMarketApp"
+        android:usesCleartextTraffic="true"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -14,7 +17,7 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.NestMarket">
         <activity
-            android:name=".RegistrationActivity"
+            android:name=".authentication.RegistrationActivity"
             android:exported="true"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
@@ -24,7 +27,7 @@
             </intent-filter>
         </activity>
         <activity
-            android:name=".LoginActivity"
+            android:name=".authentication.LoginActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
@@ -32,27 +35,27 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".BuyerDashboardActivity"
+            android:name=".buyer.dashboard.BuyerDashboardActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".BuyerProfileActivity"
+            android:name=".buyer.profile.BuyerProfileActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".EditBuyerProfileActivity"
+            android:name=".buyer.profile.EditBuyerProfileActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".ProductDetailActivity"
+            android:name=".buyer.products.ProductDetailActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".BuyerFavoritesActivity"
+            android:name=".buyer.favorites.BuyerFavoritesActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".ForgotPassword"
+            android:name=".authentication.ForgotPassword"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
@@ -65,39 +68,47 @@
             android:value="YOUR_API_KEY" />
 
         <activity
-            android:name=".SellerDashboard"
+            android:name=".seller.dashboard.SellerDashboard"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".EditProductActivity"
+            android:name=".seller.listings.EditProductActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".AddProductActivity"
+            android:name=".seller.listings.AddProductActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".SellerProfileActivity"
+            android:name=".seller.profile.SellerProfileActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".EditSellerProfileActivity"
+            android:name=".seller.profile.EditSellerProfileActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".SellerOrdersActivity"
+            android:name=".seller.orders.SellerOrdersActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".OrderDetailsActivity"
+            android:name=".seller.orders.OrderDetailsActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".ViewSellerListingsActivity"
+            android:name=".seller.listings.ViewSellerListingsActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".ViewListingDetailsActivity"
+            android:name=".seller.listings.ViewListingDetailsActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".buyer.cart.BuyerCartActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".buyer.checkout.CheckoutActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
     </application>
