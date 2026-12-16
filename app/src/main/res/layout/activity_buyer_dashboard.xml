@@ -17,36 +17,113 @@
         android:paddingBottom="20dp">
 
         <!-- TOP GREETING -->
+
+        <!-- TOP GREETING -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:gravity="center_vertical">
 
-            <TextView
+            <!-- Profile icon and greeting -->
+            <LinearLayout
+                android:id="@+id/btnProfile"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Hello"
-                android:textSize="14sp"
-                android:textColor="@color/main_text"/>
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:clickable="true"
+                android:focusable="true"
+                android:padding="6dp">
 
-            <ImageView
-                android:layout_width="22dp"
-                android:layout_height="22dp"
-                android:src="@drawable/ic_favorite"
-                android:tint="@color/primary_green"
-                android:contentDescription="Saved items"/>
+                <ImageView
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:src="@drawable/ic_profile"
+                    android:tint="@color/main_text"
+                    android:contentDescription="Profile"/>
 
-            <TextView
+                <TextView
+                    android:id="@+id/txtGreeting"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:text="Hello"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/primary_green"/>
+
+            </LinearLayout>
+
+            <!-- Saved and Cart shortcuts -->
+            <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="5dp"
-                android:text="Saved"
-                android:textSize="13sp"
-                android:textColor="@color/primary_green"/>
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+
+                <!-- Saved -->
+                <LinearLayout
+                    android:id="@+id/btnSaved"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:padding="6dp">
+
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:src="@drawable/ic_favorite"
+                        android:tint="@color/primary_green"
+                        android:contentDescription="Saved items"/>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="5dp"
+                        android:text="Saved"
+                        android:textSize="13sp"
+                        android:textColor="@color/primary_green"/>
+
+                </LinearLayout>
+
+                <!-- Cart -->
+                <LinearLayout
+                    android:id="@+id/btnCart"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:padding="6dp"
+                    android:layout_marginStart="8dp">
+
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:src="@drawable/ic_cart"
+                        android:tint="@color/primary_green"
+                        android:contentDescription="Shopping cart"/>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="5dp"
+                        android:text="Cart"
+                        android:textSize="13sp"
+                        android:textColor="@color/primary_green"/>
+
+                </LinearLayout>
+
+            </LinearLayout>
 
         </LinearLayout>
+
 
         <!-- MAIN HEADING -->
         <TextView

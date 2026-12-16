@@ -1,7 +1,8 @@
-package com.example.nestmarket;
+package com.example.nestmarket.data.repositories;
 
 import android.net.Uri;
 
+import com.example.nestmarket.data.models.Listing;
 import com.google.android.gms.tasks.Task;
 import com.google.android.gms.tasks.Tasks;
 import com.google.firebase.firestore.DocumentSnapshot;

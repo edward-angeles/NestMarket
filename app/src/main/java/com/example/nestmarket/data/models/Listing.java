@@ -1,4 +1,4 @@
-package com.example.nestmarket;
+package com.example.nestmarket.data.models;
 
 import com.google.firebase.Timestamp;
 import com.google.firebase.firestore.DocumentSnapshot;
