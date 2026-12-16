@@ -37,6 +37,20 @@ public class BuyerDashboardActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_buyer_dashboard);
 
+//        temp test
+        String uid = FirebaseAuth.getInstance().getCurrentUser().getUid();
+
+        FirebaseFirestore.getInstance()
+                .collection("users")
+                .document(uid)
+                .get()
+                .addOnSuccessListener(document ->
+                        android.util.Log.d("LISTING_DEBUG",
+                                "User document exists: " + document.exists()))
+                .addOnFailureListener(error ->
+                        android.util.Log.e("LISTING_DEBUG",
+                                "User document read failed", error));
+
         // Load the logged-in buyer's name for the dashboard greeting.
         FirebaseAuth auth = FirebaseAuth.getInstance();
 
@@ -60,6 +74,8 @@ public class BuyerDashboardActivity extends AppCompatActivity {
                         }
                     });
         }
+
+        new ListingRepository().testKnownListing();
 
         // Open the buyer's saved favorites.
         findViewById(R.id.btnSaved).setOnClickListener(v -> {

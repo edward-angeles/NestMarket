@@ -34,3 +34,6 @@ google-services.json
 
 # Node.js dependencies
 node_modules/
+
+# Local secrets
+.secret.local

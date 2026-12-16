@@ -18,6 +18,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.google.firebase.FirebaseApp;
 public final class ListingRepository {
 
     public interface ListingsCallback {
@@ -53,6 +54,8 @@ public final class ListingRepository {
                 listingId, sellerId, title, price, "Active", category, condition,
                 description, pickupArea, urls, true, callback
         ), callback);
+
+
     }
 
     public void update(String listingId, String sellerId, String title, String price,
@@ -79,12 +82,65 @@ public final class ListingRepository {
                 .addOnFailureListener(callback::onError);
     }
 
-    public void activeListings(ListingsCallback callback) {
+//    public void activeListings(ListingsCallback callback) {
+//        db.collection("listings")
+//                .whereEqualTo("status", "Active")
+//                .get()
+//                .addOnSuccessListener(snapshot -> callback.onResult(sorted(snapshot.getDocuments())))
+//                .addOnFailureListener(callback::onError);
+//    }
+
+    public void testKnownListing() {
+        String listingId = "RZ6iuICSoXVDFOTkb0tg";
+
         db.collection("listings")
-                .whereEqualTo("status", "Active")
+                .document(listingId).get(
+                        com.google.firebase.firestore.Source.SERVER
+                )
+                .addOnSuccessListener(document -> {
+                    android.util.Log.d("LISTING_DEBUG",
+                            "Project: " + db.getApp().getOptions().getProjectId());
+
+                    android.util.Log.d("LISTING_DEBUG",
+                            "Project number: " +
+                                    db.getApp().getOptions().getGcmSenderId());
+
+                    android.util.Log.d("LISTING_DEBUG",
+                            "Document path: " + document.getReference().getPath());
+
+                    android.util.Log.d("LISTING_DEBUG",
+                            "Document exists: " + document.exists());
+
+                    android.util.Log.d("LISTING_DEBUG",
+                            "Document data: " + document.getData());
+                })
+                .addOnFailureListener(error ->
+                        android.util.Log.e("LISTING_DEBUG",
+                                "Direct document read failed", error));
+    }
+
+    public void activeListings(ListingsCallback callback) {
+        // Temporarily retrieve every document without filtering by status.
+        db.collection("listings")
                 .get()
-                .addOnSuccessListener(snapshot -> callback.onResult(sorted(snapshot.getDocuments())))
-                .addOnFailureListener(callback::onError);
+                .addOnSuccessListener(snapshot -> {
+                    android.util.Log.d("LISTING_DEBUG",
+                            "Total listings without filter: " + snapshot.size());
+
+                    for (DocumentSnapshot document : snapshot.getDocuments()) {
+                        android.util.Log.d("LISTING_DEBUG",
+                                "Document ID: " + document.getId()
+                                        + " | Title: " + document.getString("title")
+                                        + " | Status: " + document.getString("status"));
+                    }
+
+                    callback.onResult(sorted(snapshot.getDocuments()));
+                })
+                .addOnFailureListener(error -> {
+                    android.util.Log.e("LISTING_DEBUG",
+                            "Failed to retrieve listings", error);
+                    callback.onError(error);
+                });
     }
 
     public void get(String listingId, ListingCallback callback) {
