@@ -1,4 +1,4 @@
-package com.example.nestmarket;
+package com.example.nestmarket.authentication;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -10,6 +10,9 @@ import android.widget.Toast;
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.example.nestmarket.R;
+import com.example.nestmarket.buyer.dashboard.BuyerDashboardActivity;
+import com.example.nestmarket.seller.dashboard.SellerDashboard;
 import com.google.android.gms.tasks.OnCompleteListener;
 import com.google.android.gms.tasks.Task;
 import com.google.android.material.button.MaterialButton;

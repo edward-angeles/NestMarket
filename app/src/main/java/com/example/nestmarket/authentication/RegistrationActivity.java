@@ -1,4 +1,4 @@
-package com.example.nestmarket;
+package com.example.nestmarket.authentication;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -11,20 +11,18 @@ import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 
+import com.example.nestmarket.R;
 import com.google.android.gms.tasks.OnCompleteListener;
 import com.google.android.gms.tasks.Task;
 import com.google.android.material.button.MaterialButton;
-import com.google.firebase.Firebase;
 import com.google.firebase.auth.AuthResult;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.FirebaseFirestore;
 
 import java.util.HashMap;
 import java.util.Map;
+import android.util.Log;
 
 public class RegistrationActivity extends AppCompatActivity {
 
@@ -169,7 +167,14 @@ public class RegistrationActivity extends AppCompatActivity {
                                 }
                             });
                     } else {
-                        String errorMessage = task.getException() != null ? task.getException().getMessage() : "Registration failed";
+                        Exception exception = task.getException();
+
+                        Log.e("REGISTRATION_ERROR", "Firebase registration failed", exception);
+
+                        String errorMessage = exception != null
+                                ? exception.getMessage()
+                                : "Registration failed";
+
                         Toast.makeText(RegistrationActivity.this, errorMessage, Toast.LENGTH_SHORT).show();
                     }
                 }
