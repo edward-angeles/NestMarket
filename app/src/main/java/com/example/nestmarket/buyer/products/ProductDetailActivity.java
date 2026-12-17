@@ -9,6 +9,7 @@ import android.widget.Toast;
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 import com.example.nestmarket.data.repositories.CartRepository;
+import com.google.firebase.auth.FirebaseAuth;
 
 import com.example.nestmarket.R;
 import com.example.nestmarket.data.models.Listing;
@@ -67,7 +68,10 @@ public class ProductDetailActivity extends AppCompatActivity {
                 }
 
                 currentListing = listing;
+
+// Display the listing and update its purchase availability.
                 show(listing);
+                updateCartButtonState();
                 checkFavoriteStatus();
             }
 
@@ -120,6 +124,36 @@ public class ProductDetailActivity extends AppCompatActivity {
             );
         });
     }
+
+
+
+    /**
+     * Enables or disables Add to Cart based on the latest listing status
+     * and whether another buyer currently has a reservation.
+     */
+    private void updateCartButtonState() {
+
+        android.view.View btnAddToCart = findViewById(R.id.btnAddToCart);
+
+        if (currentListing == null) {
+            btnAddToCart.setEnabled(false);
+            return;
+        }
+
+        String buyerId = FirebaseAuth.getInstance().getCurrentUser() == null
+                ? null
+                : FirebaseAuth.getInstance().getCurrentUser().getUid();
+
+        boolean isActive = "Active".equals(currentListing.status);
+
+        boolean reservedByAnotherBuyer =
+                currentListing.hasActiveReservation()
+                        && !currentListing.reservationBuyerId.equals(buyerId);
+
+        // Buyers can only add active, unreserved listings to their cart.
+        btnAddToCart.setEnabled(isActive && !reservedByAnotherBuyer);
+    }
+
 
     /**
      * Checks whether this listing is already saved.

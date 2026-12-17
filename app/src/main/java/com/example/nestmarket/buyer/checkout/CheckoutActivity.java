@@ -43,6 +43,12 @@ public class CheckoutActivity extends AppCompatActivity {
     // Stripe PaymentSheet used to display and confirm the payment.
     private PaymentSheet paymentSheet;
 
+    //    Stores the stripe paymentIntent ID for server-side confirmation
+    private String currentPaymentIntentId;
+
+    // Reuse the same ID when retrying the current checkout.
+    private String currentCheckoutId;
+
     // Firebase Functions instance for communicating with the payment backend.
     private final FirebaseFunctions functions =
             FirebaseFunctions.getInstance("northamerica-northeast1");
@@ -301,13 +307,26 @@ public class CheckoutActivity extends AppCompatActivity {
     }
 
     // Requests a PaymentIntent from the Firebase Cloud Function.
+
+    /**
+     * Requests a PaymentIntent from Firebase and opens Stripe PaymentSheet.
+     */
     private void startPayment() {
+
+        // Generate an ID only once for this checkout attempt.
+        // Reuse it if the payment initialization needs to be retried.
+        if (currentCheckoutId == null) {
+            currentCheckoutId = java.util.UUID.randomUUID().toString();
+        }
 
         btnContinuePayment.setEnabled(false);
 
         functions
                 .getHttpsCallable("createPaymentIntent")
-                .call()
+                .call(java.util.Collections.singletonMap(
+                        "checkoutId",
+                        currentCheckoutId
+                ))
                 .addOnSuccessListener(result -> {
 
                     // Retrieve the response returned by the Cloud Function.
@@ -317,7 +336,13 @@ public class CheckoutActivity extends AppCompatActivity {
                     String clientSecret =
                             (String) response.get("clientSecret");
 
-                    if (clientSecret == null || clientSecret.isEmpty()) {
+                    // Keep the PaymentIntent ID for server-side confirmation.
+                    currentPaymentIntentId =
+                            (String) response.get("paymentIntentId");
+
+                    if (clientSecret == null || clientSecret.isEmpty()
+                            || currentPaymentIntentId == null
+                            || currentPaymentIntentId.isEmpty()) {
 
                         btnContinuePayment.setEnabled(true);
 
@@ -353,18 +378,25 @@ public class CheckoutActivity extends AppCompatActivity {
                 });
     }
 
-    // Handles the result returned by Stripe PaymentSheet.
+
+    /**
+     * Requests a PaymentIntent from Firebase and opens Stripe PaymentSheet.
+     */
+
+    /**
+     * Handles the result returned by Stripe PaymentSheet.
+     */
     private void onPaymentSheetResult(PaymentSheetResult result) {
 
         if (result instanceof PaymentSheetResult.Completed) {
 
-            Toast.makeText(
-                    this,
-                    "Payment completed. Confirming your order...",
-                    Toast.LENGTH_LONG
-            ).show();
+            // Stripe completed the payment flow.
+            // The backend must still verify the payment before creating orders.
+            confirmPayment();
 
         } else if (result instanceof PaymentSheetResult.Canceled) {
+
+            btnContinuePayment.setEnabled(true);
 
             Toast.makeText(
                     this,
@@ -374,6 +406,8 @@ public class CheckoutActivity extends AppCompatActivity {
 
         } else if (result instanceof PaymentSheetResult.Failed) {
 
+            btnContinuePayment.setEnabled(true);
+
             Toast.makeText(
                     this,
                     "Payment failed. Please try again.",
@@ -381,4 +415,70 @@ public class CheckoutActivity extends AppCompatActivity {
             ).show();
         }
     }
+
+    /**
+     * Asks Firebase to verify the Stripe payment and create the orders.
+     */
+    private void confirmPayment() {
+
+        if (currentPaymentIntentId == null
+                || currentPaymentIntentId.isEmpty()) {
+
+            Toast.makeText(
+                    this,
+                    "Payment reference is missing. Please contact support.",
+                    Toast.LENGTH_LONG
+            ).show();
+
+            return;
+        }
+
+        // Send the PaymentIntent ID to the trusted backend.
+        Map<String, Object> data = new java.util.HashMap<>();
+        data.put("paymentIntentId", currentPaymentIntentId);
+
+        functions
+                .getHttpsCallable("confirmPayment")
+                .call(data)
+                .addOnSuccessListener(result -> {
+
+                    Map<String, Object> response =
+                            (Map<String, Object>) result.getData();
+
+                    Boolean success = (Boolean) response.get("success");
+
+                    if (Boolean.TRUE.equals(success)) {
+
+                        Toast.makeText(
+                                this,
+                                "Your order has been confirmed!",
+                                Toast.LENGTH_LONG
+                        ).show();
+
+                        // Return to the previous screen after confirmation.
+                        finish();
+
+                    } else {
+
+                        Toast.makeText(
+                                this,
+                                "Payment received, but order confirmation is pending.",
+                                Toast.LENGTH_LONG
+                        ).show();
+                    }
+                })
+                .addOnFailureListener(error -> {
+
+                    // Do not start another payment automatically.
+                    // The original payment may already have succeeded.
+                    Toast.makeText(
+                            this,
+                            "Payment received, but order confirmation failed. "
+                                    + "Please contact support.",
+                            Toast.LENGTH_LONG
+                    ).show();
+                });
+    }
+
+
 }

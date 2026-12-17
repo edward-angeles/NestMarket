@@ -47,6 +47,11 @@ public class CartRepository {
     /**
      * Adds a listing to the buyer's cart.
      */
+
+    /**
+     * Adds a listing only if it is still Active and not reserved
+     * by another buyer.
+     */
     public void addToCart(Listing listing, ActionCallback callback) {
 
         String path = cartPath();
@@ -61,16 +66,50 @@ public class CartRepository {
             return;
         }
 
-        Map<String, Object> data = new HashMap<>();
-        data.put("listingId", listing.id);
-        data.put("addedAt", FieldValue.serverTimestamp());
+        // Get the current buyer's ID for the reservation check.
+        String buyerId = auth.getCurrentUser().getUid();
 
-        db.collection(path)
+        // Always check the latest listing data in Firestore.
+        db.collection("listings")
                 .document(listing.id)
-                .set(data)
-                .addOnSuccessListener(unused -> callback.onSuccess())
+                .get()
+                .addOnSuccessListener(document -> {
+
+                    if (!document.exists()) {
+                        callback.onError(new Exception("This listing no longer exists."));
+                        return;
+                    }
+
+                    Listing latestListing = Listing.fromDocument(document);
+
+                    if (!"Active".equals(latestListing.status)) {
+                        callback.onError(new Exception("This listing is no longer available."));
+                        return;
+                    }
+
+                    boolean reservedByAnotherBuyer =
+                            latestListing.hasActiveReservation()
+                                    && !buyerId.equals(latestListing.reservationBuyerId);
+
+                    if (reservedByAnotherBuyer) {
+                        callback.onError(new Exception("This listing is currently reserved."));
+                        return;
+                    }
+
+                    // Save the listing to the buyer's cart.
+                    Map<String, Object> data = new HashMap<>();
+                    data.put("listingId", listing.id);
+                    data.put("addedAt", FieldValue.serverTimestamp());
+
+                    db.collection(path)
+                            .document(listing.id)
+                            .set(data)
+                            .addOnSuccessListener(unused -> callback.onSuccess())
+                            .addOnFailureListener(callback::onError);
+                })
                 .addOnFailureListener(callback::onError);
     }
+
 
     /**
      * Removes a listing from the buyer's cart.
@@ -94,6 +133,12 @@ public class CartRepository {
     /**
      * Retrieves the buyer's cart listings from Firestore.
      */
+
+    /**
+     * Retrieves the buyer's cart listings from Firestore.
+     * Only Active listings that are not reserved by another buyer
+     * are returned.
+     */
     public void getCart(CartListCallback callback) {
 
         String path = cartPath();
@@ -102,6 +147,9 @@ public class CartRepository {
             callback.onError(new Exception("Please log in first."));
             return;
         }
+
+        // Get the current buyer's ID for reservation checks.
+        String buyerId = auth.getCurrentUser().getUid();
 
         db.collection(path)
                 .get()
@@ -134,9 +182,22 @@ public class CartRepository {
 
                                     if (document.exists()) {
 
-                                        Listing listing = Listing.fromDocument(document);
+                                        Listing listing =
+                                                Listing.fromDocument(document);
 
-                                        if ("Active".equals(listing.status)) {
+                                        // Only show listings that are still Active.
+                                        if (!"Active".equals(listing.status)) {
+                                            continue;
+                                        }
+
+                                        // Hide listings reserved by another buyer.
+                                        boolean reservedByAnotherBuyer =
+                                                listing.hasActiveReservation()
+                                                        && !buyerId.equals(
+                                                        listing.reservationBuyerId
+                                                );
+
+                                        if (!reservedByAnotherBuyer) {
                                             cartListings.add(listing);
                                         }
                                     }
@@ -148,4 +209,5 @@ public class CartRepository {
                 })
                 .addOnFailureListener(callback::onError);
     }
+
 }
