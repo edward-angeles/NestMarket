@@ -18,13 +18,17 @@ import com.example.nestmarket.data.repositories.ListingRepository;
 import com.example.nestmarket.utils.ListingImages;
 
 import java.util.List;
+import android.content.Intent;
+import android.widget.Button;
 
+import com.example.nestmarket.buyer.checkout.CheckoutActivity;
 public class BuyerCartActivity extends AppCompatActivity {
 
     private final CartRepository cart = new CartRepository();
     private final ListingRepository listings = new ListingRepository();
 
     private LinearLayout layoutCartItems;
+    private Button btnContinueCheckout;
     private TextView txtEmptyCart;
     private TextView txtCartSubtotal;
     private TextView txtCartTotal;
@@ -36,13 +40,26 @@ public class BuyerCartActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_buyer_cart);
 
+        // Return to the previous screen.
+        findViewById(R.id.btnBack).setOnClickListener(v -> finish());
+
         // Connect the XML views.
         layoutCartItems = findViewById(R.id.layoutCartItems);
         txtEmptyCart = findViewById(R.id.txtEmptyCart);
         txtCartSubtotal = findViewById(R.id.txtCartSubtotal);
         txtCartTotal = findViewById(R.id.txtCartTotal);
 
-        loadCart();
+        // Connect the checkout button.
+        btnContinueCheckout = findViewById(R.id.btnContinueCheckout);
+
+// Open the checkout screen when the buyer continues.
+        btnContinueCheckout.setOnClickListener(v -> {
+            Intent intent = new Intent(
+                    BuyerCartActivity.this,
+                    CheckoutActivity.class
+            );
+            startActivity(intent);
+        });
     }
 
     /**
@@ -63,11 +80,13 @@ public class BuyerCartActivity extends AppCompatActivity {
 
                 if (cartListings.isEmpty()) {
                     txtEmptyCart.setVisibility(View.VISIBLE);
+                    btnContinueCheckout.setEnabled(false);
                     updateTotals(0);
                     return;
                 }
 
                 txtEmptyCart.setVisibility(View.GONE);
+                btnContinueCheckout.setEnabled(true);
 
                 double subtotal = 0;
 
@@ -82,6 +101,24 @@ public class BuyerCartActivity extends AppCompatActivity {
 
             @Override
             public void onError(Exception error) {
+
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+
+                // Clear stale cart items when loading fails.
+                layoutCartItems.removeAllViews();
+
+                // Display an error message instead of outdated cart data.
+                txtEmptyCart.setText("Could not load your cart. Please try again.");
+                txtEmptyCart.setVisibility(View.VISIBLE);
+
+                // Prevent checkout when cart data is unavailable.
+                btnContinueCheckout.setEnabled(false);
+
+                // Reset totals.
+                updateTotals(0);
+
                 Toast.makeText(
                         BuyerCartActivity.this,
                         "Could not load your cart.",
@@ -143,6 +180,8 @@ public class BuyerCartActivity extends AppCompatActivity {
 
         // Remove this product from the cart.
         btnRemove.setOnClickListener(v -> {
+            // Prevent repeated removal requests while Firestore processes the action.
+            btnRemove.setEnabled(false);
 
             cart.removeFromCart(
                     listing.id,
@@ -161,6 +200,8 @@ public class BuyerCartActivity extends AppCompatActivity {
 
                         @Override
                         public void onError(Exception error) {
+                            // Re-enable the button if removal fails.
+                            btnRemove.setEnabled(true);
                             Toast.makeText(
                                     BuyerCartActivity.this,
                                     "Could not remove product.",

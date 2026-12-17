@@ -15,6 +15,9 @@ import com.example.nestmarket.buyer.cart.BuyerCartActivity;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.FirebaseFirestore;
 
+import com.example.nestmarket.buyer.orders.BuyerPendingOrdersActivity;
+import com.example.nestmarket.buyer.orders.BuyerOrderHistoryActivity;
+
 import com.example.nestmarket.buyer.profile.BuyerProfileActivity;
 import com.example.nestmarket.data.models.Listing;
 import com.example.nestmarket.data.repositories.ListingRepository;
@@ -37,45 +40,6 @@ public class BuyerDashboardActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_buyer_dashboard);
 
-//        temp test
-        String uid = FirebaseAuth.getInstance().getCurrentUser().getUid();
-
-        FirebaseFirestore.getInstance()
-                .collection("users")
-                .document(uid)
-                .get()
-                .addOnSuccessListener(document ->
-                        android.util.Log.d("LISTING_DEBUG",
-                                "User document exists: " + document.exists()))
-                .addOnFailureListener(error ->
-                        android.util.Log.e("LISTING_DEBUG",
-                                "User document read failed", error));
-
-        // Load the logged-in buyer's name for the dashboard greeting.
-        FirebaseAuth auth = FirebaseAuth.getInstance();
-
-        if (auth.getCurrentUser() != null) {
-            String userId = auth.getCurrentUser().getUid();
-
-            FirebaseFirestore.getInstance()
-                    .collection("users")
-                    .document(userId)
-                    .get()
-                    .addOnSuccessListener(document -> {
-                        if (document.exists()) {
-                            String fullName = document.getString("fullName");
-
-                            if (fullName != null && !fullName.trim().isEmpty()) {
-                                String firstName = fullName.trim().split("\\s+")[0];
-
-                                TextView greeting = findViewById(R.id.txtGreeting);
-                                greeting.setText("Hello, " + firstName);
-                            }
-                        }
-                    });
-        }
-
-        new ListingRepository().testKnownListing();
 
         // Open the buyer's saved favorites.
         findViewById(R.id.btnSaved).setOnClickListener(v -> {
@@ -90,6 +54,23 @@ public class BuyerDashboardActivity extends AppCompatActivity {
             Intent intent = new Intent(
                     BuyerDashboardActivity.this,
                     BuyerCartActivity.class
+            );
+            startActivity(intent);
+        });
+        // Open the buyer's pending orders.
+        findViewById(R.id.btnPendingOrders).setOnClickListener(v -> {
+            Intent intent = new Intent(
+                    BuyerDashboardActivity.this,
+                    BuyerPendingOrdersActivity.class
+            );
+            startActivity(intent);
+        });
+
+// Open the buyer's order history.
+        findViewById(R.id.btnOrderHistory).setOnClickListener(v -> {
+            Intent intent = new Intent(
+                    BuyerDashboardActivity.this,
+                    BuyerOrderHistoryActivity.class
             );
             startActivity(intent);
         });
@@ -114,9 +95,54 @@ public class BuyerDashboardActivity extends AppCompatActivity {
         rvProducts.setAdapter(productAdapter);
     }
 
+    /**
+     * Loads the logged-in buyer's name for the dashboard greeting.
+     */
+    private void loadBuyerGreeting() {
+
+        FirebaseAuth auth = FirebaseAuth.getInstance();
+
+        if (auth.getCurrentUser() == null) {
+            return;
+        }
+
+        String userId = auth.getCurrentUser().getUid();
+
+        FirebaseFirestore.getInstance()
+                .collection("users")
+                .document(userId)
+                .get()
+                .addOnSuccessListener(document -> {
+
+                    if (isFinishing() || isDestroyed()) {
+                        return;
+                    }
+
+                    if (document.exists()) {
+                        String fullName = document.getString("fullName");
+
+                        if (fullName != null && !fullName.trim().isEmpty()) {
+                            String firstName = fullName.trim().split("\\s+")[0];
+
+                            TextView greeting = findViewById(R.id.txtGreeting);
+                            greeting.setText("Hello, " + firstName);
+                        }
+                    }
+                })
+                .addOnFailureListener(error -> {
+                    Toast.makeText(
+                            BuyerDashboardActivity.this,
+                            "Could not load your profile greeting.",
+                            Toast.LENGTH_SHORT
+                    ).show();
+                });
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
+        // Refresh the buyer's greeting whenever the dashboard becomes active.
+        loadBuyerGreeting();
         listings.activeListings(new ListingRepository.ListingsCallback() {
             @Override
             public void onResult(List<Listing> result) {

@@ -51,8 +51,6 @@ public class ProductDetailActivity extends AppCompatActivity {
 
         btnFavorite.setOnClickListener(v -> toggleFavorite());
 
-        findViewById(R.id.btnAddToWishlist)
-                .setOnClickListener(v -> toggleFavorite());
     }
 
     /**
@@ -283,6 +281,9 @@ public class ProductDetailActivity extends AppCompatActivity {
             ).show();
             return;
         }
+        // Prevent duplicate cart requests while Firestore is processing.
+        android.view.View btnAddToCart = findViewById(R.id.btnAddToCart);
+        btnAddToCart.setEnabled(false);
 
         cart.addToCart(
                 currentListing,
@@ -290,6 +291,8 @@ public class ProductDetailActivity extends AppCompatActivity {
 
                     @Override
                     public void onSuccess() {
+                        // Recheck listing availability after the request completes.
+                        updateCartButtonState();
                         Toast.makeText(
                                 ProductDetailActivity.this,
                                 "Added to cart!",
@@ -299,6 +302,8 @@ public class ProductDetailActivity extends AppCompatActivity {
 
                     @Override
                     public void onError(Exception error) {
+                        // Recheck listing availability after the request fails.
+                        updateCartButtonState();
                         String message = error.getMessage() == null
                                 ? "Could not add product to cart."
                                 : error.getMessage();

@@ -494,11 +494,38 @@ exports.createPaymentIntent = onCall(
                 }
             );
 
-            // Save the PaymentIntent reference for future recovery.
-            await checkoutRef.update({
-                paymentIntentId: paymentIntent.id,
-                status: "AwaitingPayment",
-                updatedAt: FieldValue.serverTimestamp()
+            // Save the PaymentIntent reference without overwriting
+// a checkout that a Stripe webhook has already completed.
+            await db.runTransaction(async (transaction) => {
+
+                const checkoutSnapshot = await transaction.get(checkoutRef);
+
+                if (!checkoutSnapshot.exists) {
+                    throw new Error("Checkout session not found.");
+                }
+
+                const currentStatus = checkoutSnapshot.get("status");
+
+                // A webhook may have completed the checkout already.
+                if (currentStatus === "Completed") {
+                    return;
+                }
+
+                // Save the PaymentIntent ID while preserving any newer
+                // payment status received from Stripe.
+                const updates = {
+                    paymentIntentId: paymentIntent.id,
+                    updatedAt: FieldValue.serverTimestamp()
+                };
+
+                if (
+                    currentStatus === "CreatingPayment" ||
+                    currentStatus === "NeedsReconciliation"
+                ) {
+                    updates.status = "AwaitingPayment";
+                }
+
+                transaction.update(checkoutRef, updates);
             });
 
             // Preserve the response fields expected by Android.
@@ -865,53 +892,72 @@ exports.stripeWebhook = onRequest(
 
                 case "payment_intent.processing": {
 
-                    // Record delayed payment processing.
+                    // Record delayed payment processing without overwriting
+                    // a checkout that has already reached a final state.
                     const checkoutId = paymentIntent.metadata.checkoutId;
 
                     if (checkoutId) {
-                        const checkoutRef =
-                            checkoutSessionsRef.doc(checkoutId);
+                        const checkoutRef = checkoutSessionsRef.doc(checkoutId);
 
-                        const checkoutSnapshot = await checkoutRef.get();
+                        await db.runTransaction(async (transaction) => {
 
-                        if (
-                            checkoutSnapshot.exists &&
-                            checkoutSnapshot.get("status") !== "Completed"
-                        ) {
-                            await checkoutRef.update({
+                            const checkoutSnapshot = await transaction.get(checkoutRef);
+
+                            if (!checkoutSnapshot.exists) {
+                                return;
+                            }
+
+                            const currentStatus = checkoutSnapshot.get("status");
+
+                            // Never overwrite a completed or failed checkout.
+                            if (
+                                currentStatus === "Completed" ||
+                                currentStatus === "PaymentFailed" ||
+                                currentStatus === "Canceled"
+                            ) {
+                                return;
+                            }
+
+                            transaction.update(checkoutRef, {
                                 status: "Processing",
                                 updatedAt: FieldValue.serverTimestamp()
                             });
-                        }
+                        });
                     }
 
                     break;
                 }
-
                 case "payment_intent.payment_failed":
                 case "payment_intent.canceled": {
 
-                    // Record the outcome. Do not release reservations here.
-                    // Cleanup must first verify the final Stripe state.
+                    // Record payment failures and cancellations safely.
                     const checkoutId = paymentIntent.metadata.checkoutId;
 
                     if (checkoutId) {
-                        const checkoutRef =
-                            checkoutSessionsRef.doc(checkoutId);
+                        const checkoutRef = checkoutSessionsRef.doc(checkoutId);
 
-                        const checkoutSnapshot = await checkoutRef.get();
+                        await db.runTransaction(async (transaction) => {
 
-                        if (
-                            checkoutSnapshot.exists &&
-                            checkoutSnapshot.get("status") !== "Completed"
-                        ) {
-                            await checkoutRef.update({
+                            const checkoutSnapshot = await transaction.get(checkoutRef);
+
+                            if (!checkoutSnapshot.exists) {
+                                return;
+                            }
+
+                            const currentStatus = checkoutSnapshot.get("status");
+
+                            // Never overwrite a completed checkout.
+                            if (currentStatus === "Completed") {
+                                return;
+                            }
+
+                            transaction.update(checkoutRef, {
                                 status: event.type === "payment_intent.canceled"
                                     ? "Canceled"
                                     : "PaymentFailed",
                                 updatedAt: FieldValue.serverTimestamp()
                             });
-                        }
+                        });
                     }
 
                     break;

@@ -41,6 +41,8 @@ public class EditBuyerProfileActivity extends AppCompatActivity {
 
         etFullName = findViewById(R.id.etFullName);
         etEmail = findViewById(R.id.etEmail);
+        // Email is managed by Firebase Authentication.
+        etEmail.setEnabled(false);
         etPhone = findViewById(R.id.etPhone);
         etLocation = findViewById(R.id.etLocation);
 
@@ -106,11 +108,10 @@ public class EditBuyerProfileActivity extends AppCompatActivity {
         }
 
         String fullName = etFullName.getText().toString().trim();
-        String email = etEmail.getText().toString().trim();
         String phone = etPhone.getText().toString().trim();
         String location = etLocation.getText().toString().trim();
 
-        if (fullName.isEmpty() || email.isEmpty()) {
+        if (fullName.isEmpty() ) {
             Toast.makeText(this,
                     "Name and email are required",
                     Toast.LENGTH_SHORT).show();
@@ -120,7 +121,6 @@ public class EditBuyerProfileActivity extends AppCompatActivity {
         Map<String, Object> updates = new HashMap<>();
 
         updates.put("fullName", fullName);
-        updates.put("email", email);
         updates.put("phone", phone);
         updates.put("location", location);
 

@@ -15,6 +15,18 @@
         android:paddingTop="20dp"
         android:paddingEnd="@dimen/screen_margin"
         android:paddingBottom="24dp">
+        <!-- Back button -->
+        <TextView
+            android:id="@+id/btnBack"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="&#8592; Back"
+            android:textColor="@color/primary_green"
+            android:textSize="20dp"
+            android:paddingEnd="12dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:contentDescription="Back to dashboard" />
 
         <TextView
             android:layout_width="match_parent"
