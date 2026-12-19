@@ -2,8 +2,10 @@
 package com.example.nestmarket;
 
 import android.app.Application;
+import android.text.TextUtils;
 import android.util.Log;
 
+import com.google.android.libraries.places.api.Places;
 import com.google.firebase.FirebaseApp;
 import com.google.firebase.FirebaseOptions;
 /**
@@ -28,5 +30,12 @@ NestMarketApp extends Application {
 
         // Firebase services use the project configured in google-services.json.
         Log.d("NESTMARKET_APP", "Connected to Firebase project configuration");
+
+        String mapsApiKey = BuildConfig.MAPS_API_KEY;
+        if (TextUtils.isEmpty(mapsApiKey)) {
+            Log.w("NESTMARKET_APP", "MAPS_API_KEY is missing from local.properties");
+        } else if (!Places.isInitialized()) {
+            Places.initializeWithNewPlacesApiEnabled(getApplicationContext(), mapsApiKey);
+        }
     }
 }

@@ -39,9 +39,12 @@ service cloud.firestore {
       allow create: if request.auth != null
         && request.resource.data.sellerId == request.auth.uid;
 
-      // Only the listing owner can modify or delete listings.
-      allow update, delete: if request.auth != null
+      // Only the listing owner can modify listings.
+      allow update: if request.auth != null
         && resource.data.sellerId == request.auth.uid;
+      allow delete: if request.auth != null
+        && resource.data.sellerId == request.auth.uid
+        && resource.data.status == 'Active';
     }
 
     // ==========================================

@@ -49,6 +49,11 @@ public class ListingAdapter extends RecyclerView.Adapter<ListingAdapter.Holder> 
         ListingImages.load(holder.imgListing, listing.firstImageUrl());
         holder.txtStatus.setBackgroundTintList(ColorStateList.valueOf(
                 ContextCompat.getColor(holder.itemView.getContext(), statusColor(listing.status))));
+        holder.txtStatus.setTextColor(ContextCompat.getColor(
+                holder.itemView.getContext(),
+                "Sold".equals(listing.status) || "Active".equals(listing.status)
+                        ? R.color.status_on_dark
+                        : R.color.main_text));
         holder.divider.setVisibility(position == listings.size() - 1 ? View.GONE : View.VISIBLE);
         holder.btnEdit.setOnClickListener(v -> listener.onEdit(listing));
     }
@@ -65,7 +70,7 @@ public class ListingAdapter extends RecyclerView.Adapter<ListingAdapter.Holder> 
         if ("Sold".equals(status)) {
             return R.color.status_sold;
         }
-        return R.color.status_sold;
+        return R.color.status_pending;
     }
 
     static class Holder extends RecyclerView.ViewHolder {

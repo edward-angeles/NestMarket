@@ -7,6 +7,7 @@ import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -33,6 +34,14 @@ public class OrderRepository {
      */
     public interface ActionCallback {
         void onSuccess();
+        void onError(Exception error);
+    }
+
+    /**
+     * Callback used when a single order is retrieved.
+     */
+    public interface OrderCallback {
+        void onResult(Order order);
         void onError(Exception error);
     }
 
@@ -93,7 +102,38 @@ public class OrderRepository {
                         orders.add(Order.fromDocument(document));
                     }
 
+                    Collections.sort(orders, (left, right) ->
+                            Long.compare(right.createdAtMillis, left.createdAtMillis));
+
                     callback.onResult(orders);
+                })
+                .addOnFailureListener(callback::onError);
+    }
+
+    /**
+     * Retrieves one order by its Firestore document ID.
+     */
+    public void getOrder(String orderId, OrderCallback callback) {
+
+        if (auth.getCurrentUser() == null) {
+            callback.onError(new Exception("Please log in first."));
+            return;
+        }
+
+        if (orderId == null || orderId.trim().isEmpty()) {
+            callback.onError(new Exception("Invalid order."));
+            return;
+        }
+
+        db.collection("orders")
+                .document(orderId)
+                .get()
+                .addOnSuccessListener(document -> {
+                    if (!document.exists()) {
+                        callback.onError(new Exception("Order not found."));
+                        return;
+                    }
+                    callback.onResult(Order.fromDocument(document));
                 })
                 .addOnFailureListener(callback::onError);
     }

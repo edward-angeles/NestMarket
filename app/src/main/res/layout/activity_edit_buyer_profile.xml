@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -38,29 +39,27 @@
         <FrameLayout
             android:layout_width="100dp"
             android:layout_height="100dp"
-            android:layout_gravity="center_horizontal"
-            android:background="@drawable/bg_accent_button"
-            android:clipToOutline="true">
+            android:layout_gravity="center_horizontal">
 
             <TextView
                 android:id="@+id/txtProfileInitial"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
+                android:background="@drawable/bg_avatar"
                 android:gravity="center"
-                android:text="J"
-                android:textColor="@color/card_white"
-                android:textSize="38sp"
+                tools:text="JS"
+                android:textColor="@color/main_text"
+                android:textSize="32sp"
                 android:textStyle="bold" />
 
-            <ImageView
+            <com.google.android.material.imageview.ShapeableImageView
                 android:id="@+id/imgProfilePhoto"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
+                android:contentDescription="Profile photo"
                 android:scaleType="centerCrop"
                 android:visibility="gone"
-                tools:src="@tools:sample/avatars"
-                tools:visibility="visible" />
-
+                app:shapeAppearanceOverlay="@style/CircleImage" />
         </FrameLayout>
 
         <TextView
@@ -92,10 +91,10 @@
             android:hint="Enter your full name"
             android:inputType="textPersonName"
             android:paddingHorizontal="16dp"
+            tools:text="John Smith"
             android:textColor="@color/main_text"
             android:textColorHint="@color/secondary_text"
-            android:textSize="14sp"
-            tools:text="John Smith" />
+            android:textSize="14sp" />
 
         <TextView
             android:layout_width="match_parent"
@@ -115,10 +114,10 @@
             android:hint="Enter your email"
             android:inputType="textEmailAddress"
             android:paddingHorizontal="16dp"
+            tools:text="john@email.com"
             android:textColor="@color/main_text"
             android:textColorHint="@color/secondary_text"
-            android:textSize="14sp"
-            tools:text="john@email.com" />
+            android:textSize="14sp" />
 
         <TextView
             android:layout_width="match_parent"
@@ -138,10 +137,10 @@
             android:hint="Enter your phone number"
             android:inputType="phone"
             android:paddingHorizontal="16dp"
+            tools:text="(514) 555-0123"
             android:textColor="@color/main_text"
             android:textColorHint="@color/secondary_text"
-            android:textSize="14sp"
-            tools:text="(514) 555-0123" />
+            android:textSize="14sp" />
 
         <TextView
             android:layout_width="match_parent"
@@ -161,10 +160,10 @@
             android:hint="Enter your location"
             android:inputType="textCapWords"
             android:paddingHorizontal="16dp"
+            tools:text="Montreal, QC"
             android:textColor="@color/main_text"
             android:textColorHint="@color/secondary_text"
-            android:textSize="14sp"
-            tools:text="Montreal, QC" />
+            android:textSize="14sp" />
 
         <Button
             android:id="@+id/btnSaveChanges"

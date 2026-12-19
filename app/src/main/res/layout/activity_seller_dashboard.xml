@@ -29,7 +29,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
-            android:text="Hello, Person"
+            android:text="Hello"
+            tools:text="Hello, Person"
             android:textColor="@color/main_text"
             android:textSize="24sp"
             android:textStyle="bold" />
@@ -124,6 +125,50 @@
         android:textSize="20sp"
         android:textStyle="bold" />
 
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnFilterAll"
+                style="@style/Widget.NestMarket.ClearButton.Small"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:layout_marginEnd="8dp"
+                android:text="All" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnFilterPending"
+                style="@style/Widget.NestMarket.ClearButton.Small"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:layout_marginEnd="8dp"
+                android:text="Pending" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnFilterActive"
+                style="@style/Widget.NestMarket.ClearButton.Small"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:layout_marginEnd="8dp"
+                android:text="Active" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnFilterSold"
+                style="@style/Widget.NestMarket.ClearButton.Small"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:text="Sold" />
+        </LinearLayout>
+    </HorizontalScrollView>
+
     <TextView
         android:id="@+id/txtEmptyListings"
         android:layout_width="match_parent"
@@ -143,7 +188,5 @@
         android:clipToPadding="false"
         android:paddingBottom="16dp"
         tools:listitem="@layout/item_seller_listing" />
-
-<!--    we could add filtering but later-->
 
 </LinearLayout>

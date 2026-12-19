@@ -1,4 +1,11 @@
 <resources>
     <string name="app_name">NestMarket</string>
+    <string name="pickup_address_placeholder">Select a real address in Canada</string>
+    <string name="pickup_previous_address">Previous pickup: %1$s\nSearch and select a Canadian address to update it.</string>
+    <string name="pickup_address_required">Search and select a Canadian pickup address.</string>
+    <string name="pickup_location_title">Pickup location</string>
+    <string name="find_address">Find address</string>
+    <string name="copy_address">Copy address</string>
+    <string name="address_copied">Address copied.</string>
     <string name="stripe_publishable_key">pk_test_51UmnIS3LHWhVEOx3OPI2KCjgNe2CtXaW8QsvYMJSSIQEWQa1lQsrnnjEkJ3ZHelMFT4wT4hz7yO26oeRAF6SMKcl00J9XUCJ9y</string>
 </resources>

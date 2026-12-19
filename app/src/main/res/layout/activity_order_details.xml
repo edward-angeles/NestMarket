@@ -6,10 +6,10 @@
     android:layout_height="match_parent"
     android:background="@color/background"
     android:fillViewport="true"
-    android:fitsSystemWindows="true"
     tools:context=".seller.orders.OrderDetailsActivity">
 
     <LinearLayout
+        android:id="@+id/orderDetails"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"

@@ -194,19 +194,7 @@
             android:textStyle="bold" />
 
 
-<!--        In here goes the button to connect to maps, instead of an ET-->
-        <EditText
-            android:id="@+id/etPickup"
-            android:layout_width="match_parent"
-            android:layout_height="44dp"
-            android:layout_marginTop="6dp"
-            android:background="@drawable/bg_input"
-            android:hint="Location"
-            android:inputType="textCapWords"
-            android:paddingHorizontal="14dp"
-            android:textColor="@color/main_text"
-            android:textColorHint="@color/secondary_text"
-            android:textSize="14sp" />
+        <include layout="@layout/include_pickup_address" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnPost"

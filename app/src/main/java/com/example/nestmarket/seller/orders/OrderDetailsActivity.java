@@ -1,277 +1,228 @@
-
 package com.example.nestmarket.seller.orders;
 
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
-import android.text.TextUtils;
-import android.widget.EditText;
+import android.view.View;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 
 import com.example.nestmarket.R;
+import com.example.nestmarket.data.models.Listing;
 import com.example.nestmarket.data.models.Order;
 import com.example.nestmarket.data.models.SellerOrder;
-import com.example.nestmarket.data.models.Listing;
+import com.example.nestmarket.data.repositories.ListingRepository;
+import com.example.nestmarket.data.repositories.OrderRepository;
 import com.example.nestmarket.seller.listings.ViewListingDetailsActivity;
-import com.google.firebase.auth.FirebaseAuth;
-import com.google.firebase.firestore.FieldValue;
-import com.google.firebase.firestore.FirebaseFirestore;
-
-import java.util.HashMap;
-import java.util.Map;
+import com.example.nestmarket.utils.ListingImages;
+import com.google.android.material.button.MaterialButton;
+import com.google.android.material.imageview.ShapeableImageView;
 
 public class OrderDetailsActivity extends AppCompatActivity {
 
-    private FirebaseFirestore db;
-    private FirebaseAuth auth;
+    private final SellerOrderLoader loader = new SellerOrderLoader();
+    private final OrderRepository orders = new OrderRepository();
+    private final ListingRepository listings = new ListingRepository();
 
     private SellerOrder order;
-    private String orderId;
-    private String listingId;
-    private String buyerId;
-
-    private TextView txtPickupLocation;
+    private MaterialButton btnConfirm;
+    private MaterialButton btnDecline;
+    private boolean updating;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_order_details);
+        applyScreenInsets(findViewById(R.id.orderDetails));
 
-        db = FirebaseFirestore.getInstance();
-        auth = FirebaseAuth.getInstance();
-
-        order = SellerOrder.fromIntent(getIntent());
-
-        orderId = getIntent().getStringExtra("orderId");
-        listingId = getIntent().getStringExtra("listingId");
-
-        txtPickupLocation = findViewById(R.id.txtPickupLocation);
-
-        displayOrder();
+        btnConfirm = findViewById(R.id.btnConfirm);
+        btnDecline = findViewById(R.id.btnDecline);
 
         findViewById(R.id.btnBack).setOnClickListener(v -> finish());
-
-        findViewById(R.id.tvViewListing).setOnClickListener(v -> viewListing());
-
+        findViewById(R.id.tvViewListing).setOnClickListener(v -> openListing());
         findViewById(R.id.tvContact).setOnClickListener(v -> contactBuyer());
+        findViewById(R.id.tvEditLocation).setVisibility(View.GONE);
+        btnConfirm.setOnClickListener(v -> confirmCurrentStep());
+        btnDecline.setOnClickListener(v -> confirmDecline());
 
-        findViewById(R.id.tvEditLocation).setOnClickListener(v -> editLocation());
-
-        findViewById(R.id.btnConfirm).setOnClickListener(v ->
-                updateStatus(Order.STATUS_CONFIRMED));
-
-        findViewById(R.id.btnDecline).setOnClickListener(v ->
-                updateStatus(Order.STATUS_CANCELLED));
-
-        loadOrder();
-    }
-
-    private void displayOrder() {
-        ((TextView) findViewById(R.id.txtOrderNumber))
-                .setText("Order " + order.orderNumber);
-
-        ((TextView) findViewById(R.id.txtPlacedAt))
-                .setText(order.placedAt);
-
-        ((TextView) findViewById(R.id.txtItemName))
-                .setText(order.itemName);
-
-        ((TextView) findViewById(R.id.txtItemPrice))
-                .setText(order.price);
-
-        ((TextView) findViewById(R.id.txtBuyerInitials))
-                .setText(order.buyerInitials);
-
-        ((TextView) findViewById(R.id.txtBuyerName))
-                .setText(order.buyerName);
-
-        ((TextView) findViewById(R.id.txtMemberSince))
-                .setText(order.memberSince);
-
-        txtPickupLocation.setText(order.pickupArea);
-
-        ((TextView) findViewById(R.id.txtPickupNote))
-                .setText(order.pickupNote);
-
-        ((TextView) findViewById(R.id.txtPayout))
-                .setText(order.price);
-
-        highlightStep(order.status);
-    }
-
-    private void loadOrder() {
-        if (TextUtils.isEmpty(orderId)) {
-            Toast.makeText(this,
-                    "Order ID is missing. Please reopen this order.",
-                    Toast.LENGTH_LONG).show();
+        String orderId = getIntent().getStringExtra(SellerOrder.EXTRA_ID);
+        if (orderId == null || orderId.isEmpty()) {
+            order = SellerOrder.fromIntent(getIntent());
+            bind(order);
             return;
         }
-
-        db.collection("orders").document(orderId).get()
-                .addOnSuccessListener(document -> {
-                    if (!document.exists()) {
-                        Toast.makeText(this, "Order not found.",
-                                Toast.LENGTH_SHORT).show();
-                        return;
-                    }
-
-                    String sellerId = document.getString("sellerId");
-
-                    if (auth.getCurrentUser() == null ||
-                            !auth.getCurrentUser().getUid().equals(sellerId)) {
-                        Toast.makeText(this, "You cannot access this order.",
-                                Toast.LENGTH_SHORT).show();
-                        finish();
-                        return;
-                    }
-
-                    listingId = document.getString("listingId");
-                    buyerId = document.getString("buyerId");
-
-                    String pickupArea = document.getString("pickupArea");
-                    if (pickupArea != null) {
-                        txtPickupLocation.setText(pickupArea);
-                    }
-
-                    String status = document.getString("status");
-                    if (status != null) {
-                        highlightStep(status);
-                        updateButtons(status);
-                    }
-                })
-                .addOnFailureListener(error ->
-                        Toast.makeText(this, "Could not load order: "
-                                + error.getMessage(), Toast.LENGTH_LONG).show());
+        loadOrder(orderId);
     }
 
-    private void updateStatus(String newStatus) {
-        if (TextUtils.isEmpty(orderId)) {
-            Toast.makeText(this, "Order ID is missing.",
-                    Toast.LENGTH_SHORT).show();
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (order != null && !order.orderId.isEmpty() && !updating) {
+            loadOrder(order.orderId);
+        }
+    }
+
+    private void loadOrder(String orderId) {
+        loader.loadOrder(orderId, new SellerOrderLoader.OrderCallback() {
+            @Override
+            public void onResult(SellerOrder result) {
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+                order = result;
+                bind(order);
+            }
+
+            @Override
+            public void onError(Exception error) {
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+                Toast.makeText(
+                        OrderDetailsActivity.this,
+                        error.getMessage() == null ? "Could not load this order." : error.getMessage(),
+                        Toast.LENGTH_LONG
+                ).show();
+            }
+        });
+    }
+
+    private void bind(SellerOrder current) {
+        TextView txtOrderNumber = findViewById(R.id.txtOrderNumber);
+        TextView txtPlacedAt = findViewById(R.id.txtPlacedAt);
+        TextView txtItemName = findViewById(R.id.txtItemName);
+        TextView txtItemPrice = findViewById(R.id.txtItemPrice);
+        TextView txtBuyerInitials = findViewById(R.id.txtBuyerInitials);
+        TextView txtBuyerName = findViewById(R.id.txtBuyerName);
+        TextView txtMemberSince = findViewById(R.id.txtMemberSince);
+        TextView txtPickupNote = findViewById(R.id.txtPickupNote);
+        TextView txtPayout = findViewById(R.id.txtPayout);
+        TextView txtPickupLocation = findViewById(R.id.txtPickupLocation);
+        ShapeableImageView imgItem = findViewById(R.id.imgItem);
+
+        txtOrderNumber.setText("Order " + current.orderNumber);
+        txtPlacedAt.setText(current.placedAt);
+        txtItemName.setText(current.itemName);
+        txtItemPrice.setText(current.price);
+        txtBuyerInitials.setText(current.buyerInitials);
+        txtBuyerName.setText(current.buyerName);
+        txtMemberSince.setText(current.memberSince);
+        txtPickupLocation.setText(SellerOrderMapper.pickupLocation(current.status, current.pickupArea));
+        txtPickupNote.setText(current.pickupNote);
+        txtPayout.setText(current.price);
+        ListingImages.load(imgItem, current.imageUrl);
+
+        highlightStep(current.status);
+        bindActions(current.status);
+    }
+
+    private void bindActions(String status) {
+        if (SellerOrderMapper.canConfirm(status)) {
+            btnConfirm.setVisibility(View.VISIBLE);
+            btnConfirm.setText("Confirm order");
+        } else if (SellerOrderMapper.canMarkReady(status)) {
+            btnConfirm.setVisibility(View.VISIBLE);
+            btnConfirm.setText("Mark ready for pickup");
+        } else if (SellerOrderMapper.canComplete(status)) {
+            btnConfirm.setVisibility(View.VISIBLE);
+            btnConfirm.setText("Mark completed");
+        } else {
+            btnConfirm.setVisibility(View.GONE);
+        }
+        btnDecline.setVisibility(SellerOrderMapper.canDecline(status) ? View.VISIBLE : View.GONE);
+        btnConfirm.setEnabled(!updating);
+        btnDecline.setEnabled(!updating);
+    }
+
+    private void confirmCurrentStep() {
+        if (order == null) {
             return;
         }
-
-        Map<String, Object> updates = new HashMap<>();
-        updates.put("status", newStatus);
-        updates.put("updatedAt", FieldValue.serverTimestamp());
-
-        db.collection("orders").document(orderId)
-                .update(updates)
-                .addOnSuccessListener(unused -> {
-                    Toast.makeText(this,
-                            "Order status updated to " + newStatus,
-                            Toast.LENGTH_SHORT).show();
-
-                    highlightStep(newStatus);
-                    updateButtons(newStatus);
-                })
-                .addOnFailureListener(error ->
-                        Toast.makeText(this,
-                                "Could not update order: " + error.getMessage(),
-                                Toast.LENGTH_LONG).show());
-    }
-
-    private void updateButtons(String status) {
-        findViewById(R.id.btnConfirm).setEnabled(
-                Order.STATUS_PENDING.equals(status));
-
-        findViewById(R.id.btnDecline).setEnabled(
-                Order.STATUS_PENDING.equals(status)
-                        || Order.STATUS_CONFIRMED.equals(status));
-    }
-
-    private void viewListing() {
-        if (TextUtils.isEmpty(listingId)) {
-            Toast.makeText(this, "Listing information unavailable.",
-                    Toast.LENGTH_SHORT).show();
+        if (SellerOrderMapper.canConfirm(order.status)) {
+            updateStatus(Order.STATUS_CONFIRMED, "Order confirmed.");
             return;
         }
-
-        Intent intent = new Intent(this, ViewListingDetailsActivity.class);
-        intent.putExtra(Listing.EXTRA_ID, listingId);
-        startActivity(intent);
-    }
-
-    private void contactBuyer() {
-        if (TextUtils.isEmpty(buyerId)) {
-            Toast.makeText(this, "Buyer information unavailable.",
-                    Toast.LENGTH_SHORT).show();
+        if (SellerOrderMapper.canMarkReady(order.status)) {
+            updateStatus(Order.STATUS_READY, "Order marked ready for pickup.");
             return;
         }
-
-        db.collection("users").document(buyerId).get()
-                .addOnSuccessListener(document -> {
-                    String email = document.getString("email");
-
-                    if (TextUtils.isEmpty(email)) {
-                        Toast.makeText(this, "Buyer email unavailable.",
-                                Toast.LENGTH_SHORT).show();
-                        return;
-                    }
-
-                    Intent emailIntent = new Intent(Intent.ACTION_SENDTO);
-                    emailIntent.setData(Uri.parse("mailto:" + Uri.encode(email)));
-                    emailIntent.putExtra(Intent.EXTRA_SUBJECT,
-                            "About your NestMarket order");
-
-                    startActivity(Intent.createChooser(emailIntent,
-                            "Contact buyer"));
-                })
-                .addOnFailureListener(error ->
-                        Toast.makeText(this, "Could not load buyer information.",
-                                Toast.LENGTH_SHORT).show());
+        if (SellerOrderMapper.canComplete(order.status)) {
+            updateStatus(Order.STATUS_COMPLETED, "Order marked completed.");
+        }
     }
 
-    private void editLocation() {
-        EditText input = new EditText(this);
-        input.setSingleLine(true);
-        input.setText(txtPickupLocation.getText());
-        input.setSelection(input.getText().length());
-
+    private void confirmDecline() {
+        if (order == null || !SellerOrderMapper.canDecline(order.status)) {
+            return;
+        }
         new AlertDialog.Builder(this)
-                .setTitle("Pickup location")
-                .setView(input)
-                .setPositiveButton("Save", (dialog, which) -> {
-                    String value = input.getText().toString().trim();
-
-                    if (TextUtils.isEmpty(value)) {
-                        Toast.makeText(this, "Enter a pickup location.",
-                                Toast.LENGTH_SHORT).show();
-                        return;
-                    }
-
-                    if (TextUtils.isEmpty(orderId)) {
-                        Toast.makeText(this, "Order ID is missing.",
-                                Toast.LENGTH_SHORT).show();
-                        return;
-                    }
-
-                    Map<String, Object> updates = new HashMap<>();
-                    updates.put("pickupArea", value);
-                    updates.put("updatedAt", FieldValue.serverTimestamp());
-
-                    db.collection("orders").document(orderId)
-                            .update(updates)
-                            .addOnSuccessListener(unused -> {
-                                txtPickupLocation.setText(value);
-                                Toast.makeText(this,
-                                        "Pickup location saved.",
-                                        Toast.LENGTH_SHORT).show();
-                            })
-                            .addOnFailureListener(error ->
-                                    Toast.makeText(this,
-                                            "Could not save location: "
-                                                    + error.getMessage(),
-                                            Toast.LENGTH_LONG).show());
-                })
-                .setNegativeButton("Cancel", null)
+                .setTitle("Decline order")
+                .setMessage("This will cancel the order and make the listing available again.")
+                .setPositiveButton("Decline", (dialog, which) ->
+                        updateStatus(Order.STATUS_CANCELLED, "Order declined."))
+                .setNegativeButton("Keep order", null)
                 .show();
+    }
+
+    private void updateStatus(String newStatus, String successMessage) {
+        if (updating || order == null) {
+            return;
+        }
+        updating = true;
+        bindActions(order.status);
+        orders.updateOrderStatus(order.orderId, newStatus, new OrderRepository.ActionCallback() {
+            @Override
+            public void onSuccess() {
+                listings.updateStatus(
+                        order.listingId,
+                        SellerOrderMapper.listingStatusAfter(newStatus),
+                        new ListingRepository.WriteCallback() {
+                            @Override
+                            public void onSuccess(String listingId) {
+                                onStatusSaved(successMessage);
+                            }
+
+                            @Override
+                            public void onError(Exception error) {
+                                onStatusSaved(successMessage);
+                            }
+                        }
+                );
+            }
+
+            @Override
+            public void onError(Exception error) {
+                updating = false;
+                if (isFinishing()) {
+                    return;
+                }
+                bindActions(order.status);
+                Toast.makeText(
+                        OrderDetailsActivity.this,
+                        error.getMessage() == null ? "Could not update this order." : error.getMessage(),
+                        Toast.LENGTH_LONG
+                ).show();
+            }
+        });
+    }
+
+    private void onStatusSaved(String successMessage) {
+        updating = false;
+        if (isFinishing()) {
+            return;
+        }
+        Toast.makeText(this, successMessage, Toast.LENGTH_SHORT).show();
+        if (!order.orderId.isEmpty()) {
+            loadOrder(order.orderId);
+        }
     }
 
     private void highlightStep(String status) {
@@ -302,9 +253,51 @@ public class OrderDetailsActivity extends AppCompatActivity {
     private void styleStep(TextView step, boolean active) {
         step.setTextColor(getColor(
                 active ? R.color.primary_green : R.color.secondary_text));
-
         step.setTypeface(null, active
                 ? android.graphics.Typeface.BOLD
                 : android.graphics.Typeface.NORMAL);
+    }
+
+    private void openListing() {
+        if (order == null || order.listingId.isEmpty()) {
+            Toast.makeText(this, "This listing is no longer available.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        Intent intent = new Intent(this, ViewListingDetailsActivity.class);
+        intent.putExtra(Listing.EXTRA_ID, order.listingId);
+        startActivity(intent);
+    }
+
+    private void contactBuyer() {
+        if (order == null) {
+            return;
+        }
+        if (!order.buyerPhone.isEmpty()) {
+            startActivity(new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + order.buyerPhone)));
+            return;
+        }
+        if (!order.buyerEmail.isEmpty()) {
+            Intent email = new Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:" + order.buyerEmail));
+            startActivity(Intent.createChooser(email, "Contact buyer"));
+            return;
+        }
+        Toast.makeText(this, "No contact details are available for this buyer.", Toast.LENGTH_SHORT).show();
+    }
+
+    private void applyScreenInsets(View root) {
+        int left = root.getPaddingLeft();
+        int top = root.getPaddingTop();
+        int right = root.getPaddingRight();
+        int bottom = root.getPaddingBottom();
+        ViewCompat.setOnApplyWindowInsetsListener(root, (view, insets) -> {
+            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            view.setPadding(
+                    left + bars.left,
+                    top + bars.top,
+                    right + bars.right,
+                    bottom + bars.bottom);
+            return insets;
+        });
+        ViewCompat.requestApplyInsets(root);
     }
 }
