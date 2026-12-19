@@ -19,10 +19,14 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.nestmarket.data.models.Listing;
+import com.example.nestmarket.data.models.PickupLocation;
 import com.example.nestmarket.utils.ListingImages;
+import com.example.nestmarket.utils.ListingMapHelper;
+import com.example.nestmarket.utils.PickupAddressController;
 import com.example.nestmarket.data.repositories.ListingRepository;
 import com.example.nestmarket.adapters.seller.PhotoAdapter;
 import com.example.nestmarket.R;
+import com.google.android.gms.maps.MapView;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.imageview.ShapeableImageView;
 
@@ -35,6 +39,7 @@ public class EditProductActivity extends AppCompatActivity {
     private final List<String> existingImageUrls = new ArrayList<>();
     private final PhotoAdapter extraPhotos = new PhotoAdapter();
     private final ListingRepository listings = new ListingRepository();
+    private final ListingMapHelper maps = new ListingMapHelper();
 
     private ShapeableImageView imgProduct;
     private RecyclerView rvPhotos;
@@ -42,10 +47,10 @@ public class EditProductActivity extends AppCompatActivity {
     private EditText etTitle;
     private EditText etPrice;
     private EditText etDescription;
-    private EditText etPickup;
     private Spinner spCondition;
     private Spinner spCategory;
     private Spinner spStatus;
+    private PickupAddressController pickupAddress;
     private String listingId;
     private String sellerId;
 
@@ -56,6 +61,13 @@ public class EditProductActivity extends AppCompatActivity {
                 }
                 listingPhotos.addAll(uris);
                 showPhotos();
+            });
+
+    private final ActivityResultLauncher<Intent> pickAddress =
+            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+                if (pickupAddress != null) {
+                    pickupAddress.onSearchResult(result);
+                }
             });
 
     @Override
@@ -70,10 +82,18 @@ public class EditProductActivity extends AppCompatActivity {
         etTitle = findViewById(R.id.etTitle);
         etPrice = findViewById(R.id.etPrice);
         etDescription = findViewById(R.id.etDescription);
-        etPickup = findViewById(R.id.etPickup);
         spCondition = findViewById(R.id.spCondition);
         spCategory = findViewById(R.id.spCategory);
         spStatus = findViewById(R.id.spStatus);
+
+        MapView mapPickupPreview = findViewById(R.id.mapPickupPreview);
+        maps.create(mapPickupPreview, savedInstanceState);
+        pickupAddress = new PickupAddressController(
+                this,
+                maps,
+                findViewById(R.id.txtPickupAddress),
+                mapPickupPreview);
+        pickupAddress.restore(savedInstanceState);
 
         rvPhotos.setLayoutManager(new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false));
         rvPhotos.setAdapter(extraPhotos);
@@ -81,6 +101,7 @@ public class EditProductActivity extends AppCompatActivity {
         findViewById(R.id.btnBack).setOnClickListener(v -> finish());
         findViewById(R.id.btnCancel).setOnClickListener(v -> finish());
         findViewById(R.id.btnAddPhoto).setOnClickListener(v -> pickPhotos.launch(imageRequest()));
+        findViewById(R.id.btnSearchAddress).setOnClickListener(v -> searchAddress());
         btnSave.setOnClickListener(v -> saveListing());
 
         listingId = getIntent().getStringExtra(Listing.EXTRA_ID);
@@ -106,6 +127,12 @@ public class EditProductActivity extends AppCompatActivity {
         });
     }
 
+    private void searchAddress() {
+        if (pickupAddress.canSearch()) {
+            pickAddress.launch(pickupAddress.searchIntent());
+        }
+    }
+
     private void fill(Listing listing) {
         sellerId = listing.sellerId;
         existingImageUrls.clear();
@@ -113,7 +140,9 @@ public class EditProductActivity extends AppCompatActivity {
         etTitle.setText(listing.title);
         etPrice.setText(numericPrice(listing.price));
         etDescription.setText(listing.description);
-        etPickup.setText(listing.pickupArea);
+        if (!pickupAddress.hasSelection()) {
+            pickupAddress.restore(listing);
+        }
         setupSpinner(spCategory, R.array.product_categories, listing.category);
         setupSpinner(spCondition, R.array.product_conditions, listing.condition);
         String status = "Active".equals(listing.status) ? "Available" : listing.status;
@@ -127,7 +156,6 @@ public class EditProductActivity extends AppCompatActivity {
         etTitle.setText(textExtra(intent, "title", ""));
         etPrice.setText(numericPrice(textExtra(intent, "price", "")));
         etDescription.setText(textExtra(intent, "description", ""));
-        etPickup.setText(textExtra(intent, "pickupArea", ""));
         setupSpinner(spCategory, R.array.product_categories, textExtra(intent, "category", "Seating"));
         setupSpinner(spCondition, R.array.product_conditions, textExtra(intent, "condition", "Like new"));
         String status = textExtra(intent, "status", "Available");
@@ -147,6 +175,11 @@ public class EditProductActivity extends AppCompatActivity {
             Toast.makeText(this, "This listing is not saved yet.", Toast.LENGTH_SHORT).show();
             return;
         }
+        if (!pickupAddress.hasSelection()) {
+            Toast.makeText(this, R.string.pickup_address_required, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        PickupLocation pickup = pickupAddress.getSelected();
         btnSave.setEnabled(false);
         btnSave.setText("Saving...");
         listings.update(
@@ -158,7 +191,10 @@ public class EditProductActivity extends AppCompatActivity {
                 selected(spCategory),
                 selected(spCondition),
                 etDescription.getText().toString().trim(),
-                etPickup.getText().toString().trim(),
+                pickup.address,
+                pickup.latitude,
+                pickup.longitude,
+                pickup.placeId,
                 new ArrayList<>(existingImageUrls),
                 new ArrayList<>(listingPhotos),
                 new ListingRepository.WriteCallback() {
@@ -233,5 +269,48 @@ public class EditProductActivity extends AppCompatActivity {
 
     private String message(Exception error) {
         return error.getMessage() == null ? "Could not save this listing." : error.getMessage();
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        maps.onStart();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        maps.onResume();
+    }
+
+    @Override
+    protected void onPause() {
+        maps.onPause();
+        super.onPause();
+    }
+
+    @Override
+    protected void onStop() {
+        maps.onStop();
+        super.onStop();
+    }
+
+    @Override
+    protected void onDestroy() {
+        maps.onDestroy();
+        super.onDestroy();
+    }
+
+    @Override
+    public void onLowMemory() {
+        super.onLowMemory();
+        maps.onLowMemory();
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        maps.onSaveInstanceState(outState);
+        pickupAddress.save(outState);
     }
 }

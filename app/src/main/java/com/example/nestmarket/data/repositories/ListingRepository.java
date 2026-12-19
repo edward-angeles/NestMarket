@@ -48,11 +48,13 @@ public final class ListingRepository {
 
     public void create(String sellerId, String title, String price, String category,
                        String condition, String description, String pickupArea,
+                       Double pickupLat, Double pickupLng, String pickupPlaceId,
                        List<Uri> photos, WriteCallback callback) {
         String listingId = db.collection("listings").document().getId();
         upload(sellerId, listingId, photos, urls -> write(
                 listingId, sellerId, title, price, "Active", category, condition,
-                description, pickupArea, urls, true, callback
+                description, pickupArea, pickupLat, pickupLng, pickupPlaceId,
+                urls, true, callback
         ), callback);
 
 
@@ -60,17 +62,20 @@ public final class ListingRepository {
 
     public void update(String listingId, String sellerId, String title, String price,
                        String status, String category, String condition, String description,
-                       String pickupArea, List<String> existingUrls, List<Uri> newPhotos,
+                       String pickupArea, Double pickupLat, Double pickupLng, String pickupPlaceId,
+                       List<String> existingUrls, List<Uri> newPhotos,
                        WriteCallback callback) {
         String storedStatus = "Available".equals(status) ? "Active" : status;
         if (newPhotos == null || newPhotos.isEmpty()) {
             write(listingId, sellerId, title, price, storedStatus, category, condition,
-                    description, pickupArea, existingUrls, false, callback);
+                    description, pickupArea, pickupLat, pickupLng, pickupPlaceId,
+                    existingUrls, false, callback);
             return;
         }
         upload(sellerId, listingId, newPhotos, urls -> write(
                 listingId, sellerId, title, price, storedStatus, category, condition,
-                description, pickupArea, urls, false, callback
+                description, pickupArea, pickupLat, pickupLng, pickupPlaceId,
+                urls, false, callback
         ), callback);
     }
 
@@ -187,7 +192,8 @@ public final class ListingRepository {
 
     private void write(String listingId, String sellerId, String title, String price,
                        String status, String category, String condition, String description,
-                       String pickupArea, List<String> imageUrls, boolean creating,
+                       String pickupArea, Double pickupLat, Double pickupLng, String pickupPlaceId,
+                       List<String> imageUrls, boolean creating,
                        WriteCallback callback) {
         Map<String, Object> data = new HashMap<>();
         data.put("sellerId", sellerId);
@@ -198,6 +204,9 @@ public final class ListingRepository {
         data.put("condition", condition);
         data.put("description", description);
         data.put("pickupArea", pickupArea);
+        data.put("pickupLat", pickupLat);
+        data.put("pickupLng", pickupLng);
+        data.put("pickupPlaceId", pickupPlaceId == null ? "" : pickupPlaceId);
         data.put("imageUrls", imageUrls == null ? new ArrayList<>() : imageUrls);
         if (creating) {
             data.put("createdAt", FieldValue.serverTimestamp());

@@ -1,7 +1,11 @@
 
 package com.example.nestmarket.buyer.products;
 
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.os.Bundle;
+import android.text.TextUtils;
+import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -9,6 +13,7 @@ import android.widget.Toast;
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 import com.example.nestmarket.data.repositories.CartRepository;
+import com.google.android.gms.maps.MapView;
 import com.google.firebase.auth.FirebaseAuth;
 
 import com.example.nestmarket.R;
@@ -16,17 +21,20 @@ import com.example.nestmarket.data.models.Listing;
 import com.example.nestmarket.data.repositories.FavoritesRepository;
 import com.example.nestmarket.data.repositories.ListingRepository;
 import com.example.nestmarket.utils.ListingImages;
+import com.example.nestmarket.utils.ListingMapHelper;
 
 public class ProductDetailActivity extends AppCompatActivity {
 
     private final ListingRepository listings = new ListingRepository();
     private final FavoritesRepository favorites = new FavoritesRepository();
     private final CartRepository cart = new CartRepository();
+    private final ListingMapHelper maps = new ListingMapHelper();
 
     private Listing currentListing;
     private boolean isFavorite = false;
 
     private ImageView btnFavorite;
+    private MapView mapPickup;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -35,9 +43,12 @@ public class ProductDetailActivity extends AppCompatActivity {
         setContentView(R.layout.activity_product_detail);
 
         btnFavorite = findViewById(R.id.btnFavorite);
+        mapPickup = findViewById(R.id.mapPickup);
+        maps.create(mapPickup, savedInstanceState);
 
         findViewById(R.id.btnBack).setOnClickListener(v -> finish());
         findViewById(R.id.btnAddToCart).setOnClickListener(v -> addToCart());
+        findViewById(R.id.btnCopyAddress).setOnClickListener(v -> copyAddress());
 
         String listingId = getIntent().getStringExtra(Listing.EXTRA_ID);
 
@@ -107,6 +118,7 @@ public class ProductDetailActivity extends AppCompatActivity {
         txtProductCondition.setText(listing.condition);
         txtProductLocation.setText(listing.pickupArea);
         txtProductDescription.setText(listing.description);
+        showPickupLocation(listing);
 
         ListingImages.load(imgProduct, listing.firstImageUrl());
 
@@ -121,6 +133,79 @@ public class ProductDetailActivity extends AppCompatActivity {
                     name.substring(0, 1).toUpperCase()
             );
         });
+    }
+
+    private void showPickupLocation(Listing listing) {
+        View pickupSection = findViewById(R.id.pickupLocationSection);
+        TextView txtPickupAddress = findViewById(R.id.txtPickupAddress);
+
+        if (listing.pickupArea == null || listing.pickupArea.trim().isEmpty()) {
+            pickupSection.setVisibility(View.GONE);
+            return;
+        }
+
+        pickupSection.setVisibility(View.VISIBLE);
+        txtPickupAddress.setText(listing.pickupArea);
+
+        if (listing.hasPickupCoordinates()) {
+            mapPickup.setVisibility(View.VISIBLE);
+            maps.showPin(mapPickup, listing.pickupLat, listing.pickupLng,
+                    listing.pickupArea, true);
+        } else {
+            mapPickup.setVisibility(View.GONE);
+        }
+    }
+
+    private void copyAddress() {
+        if (currentListing == null || TextUtils.isEmpty(currentListing.pickupArea)) {
+            Toast.makeText(this, "No address to copy.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        ClipboardManager clipboard = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+        clipboard.setPrimaryClip(ClipData.newPlainText("Pickup address", currentListing.pickupArea));
+        Toast.makeText(this, R.string.address_copied, Toast.LENGTH_SHORT).show();
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        maps.onStart();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        maps.onResume();
+    }
+
+    @Override
+    protected void onPause() {
+        maps.onPause();
+        super.onPause();
+    }
+
+    @Override
+    protected void onStop() {
+        maps.onStop();
+        super.onStop();
+    }
+
+    @Override
+    protected void onDestroy() {
+        maps.onDestroy();
+        super.onDestroy();
+    }
+
+    @Override
+    public void onLowMemory() {
+        super.onLowMemory();
+        maps.onLowMemory();
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        maps.onSaveInstanceState(outState);
     }
 
 

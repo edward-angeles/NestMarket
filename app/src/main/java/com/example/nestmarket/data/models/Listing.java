@@ -1,4 +1,3 @@
-
 package com.example.nestmarket.data.models;
 
 import com.google.firebase.Timestamp;
@@ -21,6 +20,9 @@ public class Listing {
     public final String condition;
     public final String description;
     public final String pickupArea;
+    public final Double pickupLat;
+    public final Double pickupLng;
+    public final String pickupPlaceId;
     public final List<String> imageUrls;
     public final long createdAtMillis;
 
@@ -31,13 +33,25 @@ public class Listing {
     public Listing(String title, String price, String status, String category,
                    String condition, String description, String pickupArea) {
         this(null, null, title, price, status, category, condition,
-                description, pickupArea, Collections.emptyList(),
+                description, pickupArea, null, null, null, Collections.emptyList(),
                 0L, null, 0L);
     }
 
     public Listing(String id, String sellerId, String title, String price,
                    String status, String category, String condition,
                    String description, String pickupArea,
+                   List<String> imageUrls, long createdAtMillis,
+                   String reservationBuyerId,
+                   long reservationExpiresAtMillis) {
+        this(id, sellerId, title, price, status, category, condition,
+                description, pickupArea, null, null, null, imageUrls,
+                createdAtMillis, reservationBuyerId, reservationExpiresAtMillis);
+    }
+
+    public Listing(String id, String sellerId, String title, String price,
+                   String status, String category, String condition,
+                   String description, String pickupArea,
+                   Double pickupLat, Double pickupLng, String pickupPlaceId,
                    List<String> imageUrls, long createdAtMillis,
                    String reservationBuyerId,
                    long reservationExpiresAtMillis) {
@@ -51,6 +65,9 @@ public class Listing {
         this.condition = condition == null ? "" : condition;
         this.description = description == null ? "" : description;
         this.pickupArea = pickupArea == null ? "" : pickupArea;
+        this.pickupLat = pickupLat;
+        this.pickupLng = pickupLng;
+        this.pickupPlaceId = pickupPlaceId == null ? "" : pickupPlaceId;
         this.imageUrls = imageUrls == null
                 ? Collections.emptyList() : imageUrls;
         this.createdAtMillis = createdAtMillis;
@@ -86,6 +103,9 @@ public class Listing {
                 document.getString("condition"),
                 document.getString("description"),
                 document.getString("pickupArea"),
+                number(document.get("pickupLat")),
+                number(document.get("pickupLng")),
+                document.getString("pickupPlaceId"),
                 stringList(document.get("imageUrls")),
                 createdAt,
                 document.getString("reservationBuyerId"),
@@ -100,6 +120,10 @@ public class Listing {
                 && reservationExpiresAtMillis > System.currentTimeMillis();
     }
 
+    public boolean hasPickupCoordinates() {
+        return pickupLat != null && pickupLng != null;
+    }
+
     public String displayPrice() {
         if (price.isEmpty() || price.startsWith("$")) {
             return price;
@@ -109,6 +133,13 @@ public class Listing {
 
     public String firstImageUrl() {
         return imageUrls.isEmpty() ? "" : imageUrls.get(0);
+    }
+
+    static Double number(Object raw) {
+        if (raw instanceof Number) {
+            return ((Number) raw).doubleValue();
+        }
+        return null;
     }
 
     private static List<String> stringList(Object raw) {
