@@ -2,8 +2,6 @@ package com.example.nestmarket.data.models;
 
 import android.content.Intent;
 
-import com.example.nestmarket.data.sample.SellerSampleData;
-
 public class SellerOrder {
 
     public final String orderNumber;
@@ -49,9 +47,6 @@ public class SellerOrder {
     }
 
     public static SellerOrder fromIntent(Intent intent) {
-        if (intent == null || intent.getStringExtra("orderNumber") == null) {
-            return SellerSampleData.orders().get(0);
-        }
         return new SellerOrder(
                 intent.getStringExtra("orderNumber"),
                 intent.getStringExtra("status"),

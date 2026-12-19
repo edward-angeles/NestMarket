@@ -5,6 +5,8 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.Toast;
 
+import java.util.Collections;
+
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
@@ -16,7 +18,6 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.nestmarket.R;
 import com.example.nestmarket.data.models.SellerOrder;
 import com.example.nestmarket.adapters.seller.SellerOrderAdapter;
-import com.example.nestmarket.data.sample.SellerSampleData;
 
 public class SellerOrdersActivity extends AppCompatActivity implements SellerOrderAdapter.Listener {
 
@@ -29,7 +30,8 @@ public class SellerOrdersActivity extends AppCompatActivity implements SellerOrd
 
         RecyclerView rvOrders = findViewById(R.id.rvOrders);
         rvOrders.setLayoutManager(new LinearLayoutManager(this));
-        rvOrders.setAdapter(new SellerOrderAdapter(SellerSampleData.orders(), this));
+        rvOrders.setAdapter(new SellerOrderAdapter(Collections.emptyList(), this));
+        findViewById(R.id.txtEmptyOrders).setVisibility(View.VISIBLE);
         findViewById(R.id.btnBack).setOnClickListener(v -> finish());
     }
 
