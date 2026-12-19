@@ -13,6 +13,7 @@ import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.nestmarket.R;
+import com.example.nestmarket.utils.PhoneNumbers;
 import com.google.android.gms.tasks.OnCompleteListener;
 import com.google.android.gms.tasks.Task;
 import com.google.android.material.button.MaterialButton;
@@ -26,7 +27,7 @@ import android.util.Log;
 
 public class RegistrationActivity extends AppCompatActivity {
 
-    EditText etName, etEmail, etPassword, etConfirmPassword;
+    EditText etName, etEmail, etPhone, etPassword, etConfirmPassword;
     MaterialButton btnBuyer, btnSeller, btnCreateAccount;
 
     TextView tvLogInRegister;
@@ -43,6 +44,7 @@ public class RegistrationActivity extends AppCompatActivity {
 
         etName = findViewById(R.id.etName);
         etEmail = findViewById(R.id.etEmail);
+        etPhone = findViewById(R.id.etPhone);
         etPassword = findViewById(R.id.etPassword);
         etConfirmPassword = findViewById(R.id.etConfirmPassword);
 
@@ -104,6 +106,7 @@ public class RegistrationActivity extends AppCompatActivity {
     private void registerUser() {
         String name = etName.getText().toString().trim();
         String email = etEmail.getText().toString().trim();
+        String phone = etPhone.getText().toString().trim();
         String password = etPassword.getText().toString().trim();
         String confirmPassword = etConfirmPassword.getText().toString().trim();
 
@@ -119,6 +122,11 @@ public class RegistrationActivity extends AppCompatActivity {
 
         if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
             etEmail.setError("Not a valid email");
+            return;
+        }
+
+        if (TextUtils.isEmpty(phone) || !PhoneNumbers.isValid(phone)) {
+            etPhone.setError("Please enter a valid phone number");
             return;
         }
 
@@ -150,6 +158,7 @@ public class RegistrationActivity extends AppCompatActivity {
                         Map<String, Object> userData = new HashMap<>();
                         userData.put("fullName", name);
                         userData.put("email", email);
+                        userData.put("phone", phone);
                         userData.put("userType", userType);
 
                         db.collection("users").document(userId)

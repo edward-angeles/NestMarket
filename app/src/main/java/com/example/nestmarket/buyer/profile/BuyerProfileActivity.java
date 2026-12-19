@@ -3,6 +3,7 @@ package com.example.nestmarket.buyer.profile;
 import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -10,44 +11,48 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.nestmarket.authentication.LoginActivity;
 import com.example.nestmarket.R;
+import com.example.nestmarket.data.models.UserProfile;
+import com.example.nestmarket.data.repositories.UserRepository;
+import com.example.nestmarket.utils.AccountDeletion;
+import com.example.nestmarket.utils.ProfileAvatars;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
-import com.google.firebase.firestore.FirebaseFirestore;
 
 public class BuyerProfileActivity extends AppCompatActivity {
 
+    private final UserRepository users = new UserRepository();
+
     private TextView txtProfileName;
     private TextView txtProfileEmail;
+    private TextView txtProfilePhone;
     private TextView txtProfileInitial;
+    private ImageView imgProfilePhoto;
 
     private Button btnEditProfile;
     private Button btnLogout;
 
     private FirebaseAuth mAuth;
-    private FirebaseFirestore db;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_buyer_profile);
 
-        // Initialize db
         mAuth = FirebaseAuth.getInstance();
-        db = FirebaseFirestore.getInstance();
 
         txtProfileName = findViewById(R.id.txtProfileName);
         txtProfileEmail = findViewById(R.id.txtProfileEmail);
+        txtProfilePhone = findViewById(R.id.txtProfilePhone);
         txtProfileInitial = findViewById(R.id.txtProfileInitial);
+        imgProfilePhoto = findViewById(R.id.imgProfilePhoto);
 
         btnEditProfile = findViewById(R.id.btnEditProfile);
         btnLogout = findViewById(R.id.btnLogout);
 
         findViewById(R.id.btnBack).setOnClickListener(v -> finish());
+        findViewById(R.id.btnDeleteAccount).setOnClickListener(v ->
+                AccountDeletion.confirmAndDelete(this));
 
-        // Load user info
-        loadBuyerProfile();
-
-        // edit btn
         btnEditProfile.setOnClickListener(v -> {
             Intent intent = new Intent(
                     BuyerProfileActivity.this,
@@ -56,7 +61,6 @@ public class BuyerProfileActivity extends AppCompatActivity {
             startActivity(intent);
         });
 
-        // Logout btn
         btnLogout.setOnClickListener(v -> {
             mAuth.signOut();
 
@@ -84,13 +88,10 @@ public class BuyerProfileActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-
-        // Refresh profile information whenever this screen becomes active.
         loadBuyerProfile();
     }
 
     private void loadBuyerProfile() {
-
         FirebaseUser currentUser = mAuth.getCurrentUser();
 
         if (currentUser == null) {
@@ -102,47 +103,38 @@ public class BuyerProfileActivity extends AppCompatActivity {
             return;
         }
 
-        String userId = currentUser.getUid();
+        users.load(currentUser.getUid(), new UserRepository.ProfileCallback() {
+            @Override
+            public void onResult(UserProfile profile) {
+                if (isFinishing()) {
+                    return;
+                }
+                txtProfileName.setText(profile.fullName);
+                ProfileAvatars.bind(
+                        txtProfileInitial,
+                        imgProfilePhoto,
+                        profile.fullName,
+                        profile.photoUrl
+                );
+                if (!profile.email.isEmpty()) {
+                    txtProfileEmail.setText(profile.email);
+                } else if (currentUser.getEmail() != null) {
+                    txtProfileEmail.setText(currentUser.getEmail());
+                }
+                txtProfilePhone.setText(profile.phone);
+            }
 
-        db.collection("users")
-                .document(userId)
-                .get()
-                .addOnSuccessListener(documentSnapshot -> {
-
-                    if (documentSnapshot.exists()) {
-
-                        String name = documentSnapshot.getString("fullName");
-                        String email = documentSnapshot.getString("email");
-
-                        if (name != null && !name.isEmpty()) {
-                            txtProfileName.setText(name);
-                            txtProfileInitial.setText(
-                                    name.substring(0, 1).toUpperCase()
-                            );
-                        }
-
-                        if (email != null) {
-                            txtProfileEmail.setText(email);
-                        } else if (currentUser.getEmail() != null) {
-                            txtProfileEmail.setText(
-                                    currentUser.getEmail()
-                            );
-                        }
-
-                    } else {
-                        Toast.makeText(
-                                this,
-                                "Profile information not found",
-                                Toast.LENGTH_SHORT
-                        ).show();
-                    }
-                })
-                .addOnFailureListener(e -> {
-                    Toast.makeText(
-                            this,
-                            "Unable to load profile: " + e.getMessage(),
-                            Toast.LENGTH_LONG
-                    ).show();
-                });
+            @Override
+            public void onError(Exception error) {
+                if (isFinishing()) {
+                    return;
+                }
+                Toast.makeText(
+                        BuyerProfileActivity.this,
+                        "Unable to load profile: " + error.getMessage(),
+                        Toast.LENGTH_LONG
+                ).show();
+            }
+        });
     }
 }

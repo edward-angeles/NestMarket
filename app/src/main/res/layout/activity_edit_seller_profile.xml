@@ -47,7 +47,7 @@
                 android:layout_height="match_parent"
                 android:background="@drawable/bg_avatar"
                 android:gravity="center"
-                android:text="NPC"
+                tools:text="JS"
                 android:textColor="@color/main_text"
                 android:textSize="32sp"
                 android:textStyle="bold" />

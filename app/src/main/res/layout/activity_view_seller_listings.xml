@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/sellerListings"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/background"
-    android:fitsSystemWindows="true"
     android:orientation="vertical"
     android:paddingStart="@dimen/screen_margin"
     android:paddingTop="16dp"
@@ -19,24 +20,40 @@
         android:minWidth="0dp"
         android:text="← Back" />
 
-    <TextView
+    <FrameLayout
         android:layout_width="100dp"
         android:layout_height="100dp"
         android:layout_gravity="center_horizontal"
-        android:layout_marginTop="12dp"
-        android:background="@drawable/bg_avatar"
-        android:gravity="center"
-        android:text="SN"
-        android:textColor="@color/main_text"
-        android:textSize="32sp"
-        android:textStyle="bold" />
+        android:layout_marginTop="12dp">
+
+        <TextView
+            android:id="@+id/txtInitials"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/bg_avatar"
+            android:gravity="center"
+            tools:text="SN"
+            android:textColor="@color/main_text"
+            android:textSize="32sp"
+            android:textStyle="bold" />
+
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/imgProfilePhoto"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="Profile photo"
+            android:scaleType="centerCrop"
+            android:visibility="gone"
+            app:shapeAppearanceOverlay="@style/CircleImage" />
+    </FrameLayout>
 
     <TextView
+        android:id="@+id/txtSellerName"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
         android:gravity="center"
-        android:text="Seller name"
+        tools:text="Seller name"
         android:textColor="@color/main_text"
         android:textSize="22sp"
         android:textStyle="bold" />

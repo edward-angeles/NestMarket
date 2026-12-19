@@ -23,8 +23,10 @@ import com.example.nestmarket.data.repositories.ListingRepository;
 import com.example.nestmarket.R;
 import com.example.nestmarket.seller.orders.SellerOrdersActivity;
 import com.example.nestmarket.seller.profile.SellerProfileActivity;
-import com.example.nestmarket.data.sample.SellerSampleData;
 import com.example.nestmarket.seller.listings.AddProductActivity;
+import com.example.nestmarket.data.models.UserProfile;
+import com.example.nestmarket.data.repositories.UserRepository;
+import com.example.nestmarket.utils.ProfileInitials;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 
@@ -34,9 +36,11 @@ import java.util.List;
 public class SellerDashboard extends AppCompatActivity {
 
     private final ListingRepository listings = new ListingRepository();
+    private final UserRepository users = new UserRepository();
 
     private TextView txtActiveCount;
     private TextView txtEmptyListings;
+    private TextView txtGreeting;
     private ListingAdapter listingAdapter;
 
     @Override
@@ -48,12 +52,13 @@ public class SellerDashboard extends AppCompatActivity {
 
         txtActiveCount = findViewById(R.id.txtActiveCount);
         txtEmptyListings = findViewById(R.id.txtEmptyListings);
+        txtGreeting = findViewById(R.id.txtGreeting);
         TextView txtPendingCount = findViewById(R.id.txtPendingCount);
         ImageView imgProfile = findViewById(R.id.imgProfile);
         LinearLayout cardPendingOrders = findViewById(R.id.cardPendingOrders);
         RecyclerView rvListings = findViewById(R.id.rvListings);
 
-        txtPendingCount.setText(String.valueOf(SellerSampleData.pendingOrderCount()));
+        txtPendingCount.setText("0");
         rvListings.setLayoutManager(new LinearLayoutManager(this));
         listingAdapter = new ListingAdapter(Collections.emptyList(), listing -> {
             Intent intent = new Intent(this, EditProductActivity.class);
@@ -90,7 +95,39 @@ public class SellerDashboard extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        loadGreeting();
         loadListings();
+    }
+
+    private void loadGreeting() {
+        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        if (user == null) {
+            return;
+        }
+        users.load(user.getUid(), new UserRepository.ProfileCallback() {
+            @Override
+            public void onResult(UserProfile profile) {
+                if (isFinishing()) {
+                    return;
+                }
+                String firstName = ProfileInitials.firstName(profile.fullName);
+                if (!firstName.isEmpty()) {
+                    txtGreeting.setText("Hello, " + firstName);
+                }
+            }
+
+            @Override
+            public void onError(Exception error) {
+                if (isFinishing()) {
+                    return;
+                }
+                Toast.makeText(
+                        SellerDashboard.this,
+                        "Could not load your profile greeting.",
+                        Toast.LENGTH_SHORT
+                ).show();
+            }
+        });
     }
 
     private void loadListings() {

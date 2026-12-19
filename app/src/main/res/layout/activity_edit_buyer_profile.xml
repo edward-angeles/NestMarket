@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -36,17 +37,31 @@
             android:textStyle="bold"
             android:layout_marginBottom="24dp" />
 
-        <TextView
-            android:id="@+id/txtProfileInitial"
+        <FrameLayout
             android:layout_width="100dp"
             android:layout_height="100dp"
-            android:layout_gravity="center_horizontal"
-            android:background="@drawable/bg_accent_button"
-            android:gravity="center"
-            android:text="J"
-            android:textColor="@color/card_white"
-            android:textSize="38sp"
-            android:textStyle="bold" />
+            android:layout_gravity="center_horizontal">
+
+            <TextView
+                android:id="@+id/txtProfileInitial"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/bg_avatar"
+                android:gravity="center"
+                tools:text="JS"
+                android:textColor="@color/main_text"
+                android:textSize="32sp"
+                android:textStyle="bold" />
+
+            <com.google.android.material.imageview.ShapeableImageView
+                android:id="@+id/imgProfilePhoto"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="Profile photo"
+                android:scaleType="centerCrop"
+                android:visibility="gone"
+                app:shapeAppearanceOverlay="@style/CircleImage" />
+        </FrameLayout>
 
         <TextView
             android:id="@+id/btnChangePhoto"
@@ -76,7 +91,6 @@
             android:background="@drawable/bg_input"
             android:hint="Enter your full name"
             android:paddingHorizontal="16dp"
-            android:text="John Smith"
             tools:text="John Smith"
             android:textColor="@color/main_text"
             android:textColorHint="@color/secondary_text"
@@ -100,7 +114,6 @@
             android:background="@drawable/bg_input"
             android:hint="Enter your email"
             android:paddingHorizontal="16dp"
-            android:text="john@email.com"
             tools:text="john@email.com"
             android:textColor="@color/main_text"
             android:textColorHint="@color/secondary_text"
@@ -124,7 +137,6 @@
             android:background="@drawable/bg_input"
             android:hint="Enter your phone number"
             android:paddingHorizontal="16dp"
-            android:text="(514) 555-0123"
             tools:text="(514) 555-0123"
             android:textColor="@color/main_text"
             android:textColorHint="@color/secondary_text"
@@ -149,7 +161,6 @@
             android:background="@drawable/bg_input"
             android:hint="Enter your location"
             android:paddingHorizontal="16dp"
-            android:text="Montreal, QC"
             tools:text="Montreal, QC"
             android:textColor="@color/main_text"
             android:textColorHint="@color/secondary_text"

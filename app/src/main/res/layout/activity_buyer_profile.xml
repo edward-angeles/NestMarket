@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -36,17 +37,31 @@
             android:layout_marginBottom="28dp" />
 
 
-        <TextView
-            android:id="@+id/txtProfileInitial"
+        <FrameLayout
             android:layout_width="100dp"
             android:layout_height="100dp"
-            android:layout_gravity="center_horizontal"
-            android:background="@drawable/bg_accent_button"
-            android:gravity="center"
-            android:text="J"
-            android:textColor="@color/card_white"
-            android:textSize="38sp"
-            android:textStyle="bold" />
+            android:layout_gravity="center_horizontal">
+
+            <TextView
+                android:id="@+id/txtProfileInitial"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/bg_avatar"
+                android:gravity="center"
+                tools:text="JS"
+                android:textColor="@color/main_text"
+                android:textSize="32sp"
+                android:textStyle="bold" />
+
+            <com.google.android.material.imageview.ShapeableImageView
+                android:id="@+id/imgProfilePhoto"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="Profile photo"
+                android:scaleType="centerCrop"
+                android:visibility="gone"
+                app:shapeAppearanceOverlay="@style/CircleImage" />
+        </FrameLayout>
 
         <TextView
             android:id="@+id/txtProfileName"
@@ -54,7 +69,6 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:gravity="center"
-            android:text="John Smith"
             tools:text="John Smith"
             android:textColor="@color/main_text"
             android:textSize="22sp"
@@ -66,8 +80,17 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
             android:gravity="center"
-            android:text="john@email.com"
             tools:text="john@email.com"
+            android:textColor="@color/secondary_text"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/txtProfilePhone"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:gravity="center"
+            tools:text="(514) 555-0123"
             android:textColor="@color/secondary_text"
             android:textSize="14sp" />
 
@@ -181,6 +204,18 @@
             android:text="Log Out"
             android:textAllCaps="false"
             android:textColor="@color/card_white"
+            android:textSize="15sp" />
+
+        <Button
+            android:id="@+id/btnDeleteAccount"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_input"
+            android:backgroundTint="@null"
+            android:text="Delete Account"
+            android:textAllCaps="false"
+            android:textColor="@color/main_text"
             android:textSize="15sp" />
 
     </LinearLayout>
