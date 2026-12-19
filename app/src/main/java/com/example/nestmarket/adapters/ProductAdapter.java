@@ -23,6 +23,10 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.Holder> 
 
     public interface Listener {
         void onProductClick(Listing listing);
+
+        // Optional callback when a favorite is removed.
+        default void onFavoriteRemoved(Listing listing) {
+        }
     }
 
     private final List<Listing> listings = new ArrayList<>();
@@ -97,6 +101,11 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.Holder> 
                         @Override
                         public void onSuccess() {
                             holder.isFavorite = !holder.isFavorite;
+
+                            // Notify the screen when a listing is removed from Favorites.
+                            if (!holder.isFavorite) {
+                                listener.onFavoriteRemoved(listing);
+                            }
 
                             holder.btnFavorite.setImageResource(
                                     holder.isFavorite

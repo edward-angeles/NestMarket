@@ -18,6 +18,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.google.firebase.FirebaseApp;
 public final class ListingRepository {
 
     public interface ListingsCallback {
@@ -53,6 +54,8 @@ public final class ListingRepository {
                 listingId, sellerId, title, price, "Active", category, condition,
                 description, pickupArea, urls, true, callback
         ), callback);
+
+
     }
 
     public void update(String listingId, String sellerId, String title, String price,
@@ -79,13 +82,83 @@ public final class ListingRepository {
                 .addOnFailureListener(callback::onError);
     }
 
+//    public void activeListings(ListingsCallback callback) {
+//        db.collection("listings")
+//                .whereEqualTo("status", "Active")
+//                .get()
+//                .addOnSuccessListener(snapshot -> callback.onResult(sorted(snapshot.getDocuments())))
+//                .addOnFailureListener(callback::onError);
+//    }
+
+    public void testKnownListing() {
+        String listingId = "RZ6iuICSoXVDFOTkb0tg";
+
+        db.collection("listings")
+                .document(listingId).get(
+                        com.google.firebase.firestore.Source.SERVER
+                )
+                .addOnSuccessListener(document -> {
+                    android.util.Log.d("LISTING_DEBUG",
+                            "Project: " + db.getApp().getOptions().getProjectId());
+
+                    android.util.Log.d("LISTING_DEBUG",
+                            "Project number: " +
+                                    db.getApp().getOptions().getGcmSenderId());
+
+                    android.util.Log.d("LISTING_DEBUG",
+                            "Document path: " + document.getReference().getPath());
+
+                    android.util.Log.d("LISTING_DEBUG",
+                            "Document exists: " + document.exists());
+
+                    android.util.Log.d("LISTING_DEBUG",
+                            "Document data: " + document.getData());
+                })
+                .addOnFailureListener(error ->
+                        android.util.Log.e("LISTING_DEBUG",
+                                "Direct document read failed", error));
+    }
+
+
     public void activeListings(ListingsCallback callback) {
+
+        // Retrieve listings that are marked as Active.
         db.collection("listings")
                 .whereEqualTo("status", "Active")
                 .get()
-                .addOnSuccessListener(snapshot -> callback.onResult(sorted(snapshot.getDocuments())))
+                .addOnSuccessListener(snapshot -> {
+
+                    List<Listing> availableListings = new ArrayList<>();
+
+                    String currentBuyerId =
+                            com.google.firebase.auth.FirebaseAuth
+                                    .getInstance()
+                                    .getCurrentUser() == null
+                                    ? null
+                                    : com.google.firebase.auth.FirebaseAuth
+                                    .getInstance()
+                                    .getCurrentUser()
+                                    .getUid();
+
+                    for (DocumentSnapshot document : snapshot.getDocuments()) {
+
+                        Listing listing = Listing.fromDocument(document);
+
+                        // Hide listings reserved by another buyer.
+                        boolean reservedByAnotherBuyer =
+                                listing.hasActiveReservation()
+                                        && !listing.reservationBuyerId.equals(currentBuyerId);
+
+                        if (!reservedByAnotherBuyer) {
+                            availableListings.add(listing);
+                        }
+                    }
+
+                    callback.onResult(sortedListings(availableListings));
+                })
                 .addOnFailureListener(callback::onError);
     }
+
 
     public void get(String listingId, ListingCallback callback) {
         db.collection("listings").document(listingId).get()
@@ -166,7 +239,17 @@ public final class ListingRepository {
         }).addOnFailureListener(onError::onError);
     }
 
+
+    private List<Listing> sortedListings(List<Listing> listings) {
+
+        Collections.sort(listings, (left, right) ->
+                Long.compare(right.createdAtMillis, left.createdAtMillis));
+
+        return listings;
+    }
+
     private List<Listing> sorted(List<DocumentSnapshot> documents) {
+
         List<Listing> listings = new ArrayList<>();
         for (DocumentSnapshot document : documents) {
             listings.add(Listing.fromDocument(document));

@@ -38,15 +38,27 @@ public class BuyerFavoritesActivity extends AppCompatActivity {
         txtFavoritesCount = findViewById(R.id.txtFavoritesCount);
         layoutEmptyFavorites = findViewById(R.id.layoutEmptyFavorites);
         rvFavorites = findViewById(R.id.rvFavorites);
-
+// Reload favorites when returning from Product Details.
         rvFavorites.setLayoutManager(new GridLayoutManager(this, 2));
 
-        productAdapter = new ProductAdapter(listing -> {
-            Intent intent = new Intent(this, ProductDetailActivity.class);
-            intent.putExtra(Listing.EXTRA_ID, listing.id);
-            startActivity(intent);
-        });
+        productAdapter = new ProductAdapter(new ProductAdapter.Listener() {
 
+            @Override
+            public void onProductClick(Listing listing) {
+                Intent intent = new Intent(
+                        BuyerFavoritesActivity.this,
+                        ProductDetailActivity.class
+                );
+                intent.putExtra(Listing.EXTRA_ID, listing.id);
+                startActivity(intent);
+            }
+
+            @Override
+            public void onFavoriteRemoved(Listing listing) {
+                // Reload the list after a favorite is removed.
+                loadFavorites();
+            }
+        });
         rvFavorites.setAdapter(productAdapter);
     }
 

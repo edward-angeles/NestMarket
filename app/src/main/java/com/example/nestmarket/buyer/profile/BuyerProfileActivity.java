@@ -81,6 +81,14 @@ public class BuyerProfileActivity extends AppCompatActivity {
         });
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+
+        // Refresh profile information whenever this screen becomes active.
+        loadBuyerProfile();
+    }
+
     private void loadBuyerProfile() {
 
         FirebaseUser currentUser = mAuth.getCurrentUser();

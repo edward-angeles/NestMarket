@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">NestMarket</string>
+    <string name="stripe_publishable_key">pk_test_51UmnIS3LHWhVEOx3OPI2KCjgNe2CtXaW8QsvYMJSSIQEWQa1lQsrnnjEkJ3ZHelMFT4wT4hz7yO26oeRAF6SMKcl00J9XUCJ9y</string>
 </resources>

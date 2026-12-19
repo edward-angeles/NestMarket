@@ -7,7 +7,6 @@
 
     <application
         android:name=".NestMarketApp"
-        android:usesCleartextTraffic="true"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -15,17 +14,23 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.NestMarket">
+        android:theme="@style/Theme.NestMarket"
+        android:usesCleartextTraffic="true">
+        <!-- Splash screen is the app's launcher Activity. -->
         <activity
-            android:name=".authentication.RegistrationActivity"
-            android:exported="true"
-            android:windowSoftInputMode="adjustResize">
+            android:name=".SplashActivity"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Registration screen. -->
+        <activity
+            android:name=".authentication.RegistrationActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".authentication.LoginActivity"
             android:exported="false"
@@ -109,6 +114,14 @@
             android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".buyer.checkout.CheckoutActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".buyer.orders.BuyerPendingOrdersActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".buyer.orders.BuyerOrderHistoryActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
     </application>

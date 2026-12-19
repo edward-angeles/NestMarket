@@ -24,5 +24,48 @@ service cloud.firestore {
       allow update, delete: if request.auth != null
         && resource.data.sellerId == request.auth.uid;
     }
+
+
+    // Shared orders: buyers and sellers can only read their own orders.
+    match /orders/{orderId} {
+
+      allow read: if request.auth != null
+        && (
+          resource.data.buyerId == request.auth.uid
+          || resource.data.sellerId == request.auth.uid
+        );
+
+      // Orders are created by the trusted Cloud Function,
+      // not directly by the Android application.
+      allow create: if false;
+
+      // Only the seller can update the order status.
+      // Other order information must remain unchanged.
+      allow update: if request.auth != null
+        && resource.data.sellerId == request.auth.uid
+        && request.resource.data.diff(resource.data)
+            .affectedKeys().hasOnly(['status', 'updatedAt'])
+        && request.resource.data.updatedAt == request.time
+        && (
+          (
+            resource.data.status == 'Pending'
+            && request.resource.data.status in ['Confirmed', 'Cancelled']
+          )
+          ||
+          (
+            resource.data.status == 'Confirmed'
+            && request.resource.data.status in ['Ready for Pickup', 'Cancelled']
+          )
+          ||
+          (
+            resource.data.status == 'Ready for Pickup'
+            && request.resource.data.status == 'Completed'
+          )
+        );
+
+      // Orders cannot be deleted directly by app users.
+      allow delete: if false;
+    }
+
   }
 }
