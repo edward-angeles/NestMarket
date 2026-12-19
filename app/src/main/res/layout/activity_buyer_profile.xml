@@ -30,12 +30,11 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
+            android:layout_marginBottom="28dp"
             android:text="My Profile"
             android:textColor="@color/primary_green"
             android:textSize="26sp"
-            android:textStyle="bold"
-            android:layout_marginBottom="28dp" />
-
+            android:textStyle="bold" />
 
         <FrameLayout
             android:layout_width="100dp"
@@ -106,7 +105,6 @@
             android:textColor="@color/card_white"
             android:textSize="15sp" />
 
-
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -118,13 +116,16 @@
             android:textStyle="bold" />
 
         <LinearLayout
+            android:id="@+id/btnMyOrders"
             android:layout_width="match_parent"
             android:layout_height="60dp"
+            android:layout_marginBottom="10dp"
+            android:background="@drawable/bg_input"
+            android:clickable="true"
+            android:focusable="true"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:background="@drawable/bg_input"
-            android:paddingHorizontal="16dp"
-            android:layout_marginBottom="10dp">
+            android:paddingHorizontal="16dp">
 
             <TextView
                 android:layout_width="0dp"
@@ -142,15 +143,17 @@
                 android:textSize="28sp" />
         </LinearLayout>
 
-
         <LinearLayout
+            android:id="@+id/btnMyFavorites"
             android:layout_width="match_parent"
             android:layout_height="60dp"
+            android:layout_marginBottom="10dp"
+            android:background="@drawable/bg_input"
+            android:clickable="true"
+            android:focusable="true"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:background="@drawable/bg_input"
-            android:paddingHorizontal="16dp"
-            android:layout_marginBottom="10dp">
+            android:paddingHorizontal="16dp">
 
             <TextView
                 android:layout_width="0dp"
@@ -169,13 +172,16 @@
         </LinearLayout>
 
         <LinearLayout
+            android:id="@+id/btnMyCart"
             android:layout_width="match_parent"
             android:layout_height="60dp"
+            android:layout_marginBottom="10dp"
+            android:background="@drawable/bg_input"
+            android:clickable="true"
+            android:focusable="true"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:background="@drawable/bg_input"
-            android:paddingHorizontal="16dp"
-            android:layout_marginBottom="10dp">
+            android:paddingHorizontal="16dp">
 
             <TextView
                 android:layout_width="0dp"
@@ -192,7 +198,6 @@
                 android:textColor="@color/primary_green"
                 android:textSize="28sp" />
         </LinearLayout>
-
 
         <Button
             android:id="@+id/btnLogout"

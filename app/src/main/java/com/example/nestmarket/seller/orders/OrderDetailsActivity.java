@@ -229,21 +229,33 @@ public class OrderDetailsActivity extends AppCompatActivity {
         TextView received = findViewById(R.id.txtStepReceived);
         TextView confirmed = findViewById(R.id.txtStepConfirmed);
         TextView pickedUp = findViewById(R.id.txtStepPickedUp);
+
         styleStep(received, false);
         styleStep(confirmed, false);
         styleStep(pickedUp, false);
+
         if (Order.STATUS_COMPLETED.equals(status)) {
             styleStep(pickedUp, true);
-        } else if (Order.STATUS_CONFIRMED.equals(status) || Order.STATUS_READY.equals(status)) {
             styleStep(confirmed, true);
-        } else if (!Order.STATUS_CANCELLED.equals(status)) {
+            styleStep(received, true);
+        } else if (Order.STATUS_READY.equals(status)) {
+            styleStep(pickedUp, true);
+            styleStep(confirmed, true);
+            styleStep(received, true);
+        } else if (Order.STATUS_CONFIRMED.equals(status)) {
+            styleStep(confirmed, true);
+            styleStep(received, true);
+        } else if (Order.STATUS_PENDING.equals(status)) {
             styleStep(received, true);
         }
     }
 
     private void styleStep(TextView step, boolean active) {
-        step.setTextColor(getColor(active ? R.color.primary_green : R.color.secondary_text));
-        step.setTypeface(null, active ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
+        step.setTextColor(getColor(
+                active ? R.color.primary_green : R.color.secondary_text));
+        step.setTypeface(null, active
+                ? android.graphics.Typeface.BOLD
+                : android.graphics.Typeface.NORMAL);
     }
 
     private void openListing() {

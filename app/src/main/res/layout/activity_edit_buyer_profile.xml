@@ -22,20 +22,19 @@
             android:id="@+id/btnBack"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginBottom="20dp"
             android:text="‹  Back"
             android:textColor="@color/primary_green"
-            android:textSize="16sp"
-            android:layout_marginBottom="20dp" />
-
+            android:textSize="16sp" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginBottom="24dp"
             android:text="Edit Profile"
             android:textColor="@color/primary_green"
             android:textSize="26sp"
-            android:textStyle="bold"
-            android:layout_marginBottom="24dp" />
+            android:textStyle="bold" />
 
         <FrameLayout
             android:layout_width="100dp"
@@ -90,12 +89,12 @@
             android:layout_height="52dp"
             android:background="@drawable/bg_input"
             android:hint="Enter your full name"
+            android:inputType="textPersonName"
             android:paddingHorizontal="16dp"
             tools:text="John Smith"
             android:textColor="@color/main_text"
             android:textColorHint="@color/secondary_text"
-            android:textSize="14sp"
-            android:inputType="textPersonName" />
+            android:textSize="14sp" />
 
         <TextView
             android:layout_width="match_parent"
@@ -113,12 +112,12 @@
             android:layout_height="52dp"
             android:background="@drawable/bg_input"
             android:hint="Enter your email"
+            android:inputType="textEmailAddress"
             android:paddingHorizontal="16dp"
             tools:text="john@email.com"
             android:textColor="@color/main_text"
             android:textColorHint="@color/secondary_text"
-            android:textSize="14sp"
-            android:inputType="textEmailAddress" />
+            android:textSize="14sp" />
 
         <TextView
             android:layout_width="match_parent"
@@ -136,13 +135,12 @@
             android:layout_height="52dp"
             android:background="@drawable/bg_input"
             android:hint="Enter your phone number"
+            android:inputType="phone"
             android:paddingHorizontal="16dp"
             tools:text="(514) 555-0123"
             android:textColor="@color/main_text"
             android:textColorHint="@color/secondary_text"
-            android:textSize="14sp"
-            android:inputType="phone" />
-
+            android:textSize="14sp" />
 
         <TextView
             android:layout_width="match_parent"
@@ -160,12 +158,12 @@
             android:layout_height="52dp"
             android:background="@drawable/bg_input"
             android:hint="Enter your location"
+            android:inputType="textCapWords"
             android:paddingHorizontal="16dp"
             tools:text="Montreal, QC"
             android:textColor="@color/main_text"
             android:textColorHint="@color/secondary_text"
-            android:textSize="14sp"
-            android:inputType="textCapWords" />
+            android:textSize="14sp" />
 
         <Button
             android:id="@+id/btnSaveChanges"

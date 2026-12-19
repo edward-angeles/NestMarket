@@ -11,6 +11,9 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.nestmarket.authentication.LoginActivity;
 import com.example.nestmarket.R;
+import com.example.nestmarket.buyer.cart.BuyerCartActivity;
+import com.example.nestmarket.buyer.favorites.BuyerFavoritesActivity;
+import com.example.nestmarket.buyer.orders.BuyerPendingOrdersActivity;
 import com.example.nestmarket.data.models.UserProfile;
 import com.example.nestmarket.data.repositories.UserRepository;
 import com.example.nestmarket.utils.AccountDeletion;
@@ -60,6 +63,24 @@ public class BuyerProfileActivity extends AppCompatActivity {
             );
             startActivity(intent);
         });
+
+        findViewById(R.id.btnMyOrders).setOnClickListener(v ->
+                startActivity(new Intent(
+                        BuyerProfileActivity.this,
+                        BuyerPendingOrdersActivity.class
+                )));
+
+        findViewById(R.id.btnMyFavorites).setOnClickListener(v ->
+                startActivity(new Intent(
+                        BuyerProfileActivity.this,
+                        BuyerFavoritesActivity.class
+                )));
+
+        findViewById(R.id.btnMyCart).setOnClickListener(v ->
+                startActivity(new Intent(
+                        BuyerProfileActivity.this,
+                        BuyerCartActivity.class
+                )));
 
         btnLogout.setOnClickListener(v -> {
             mAuth.signOut();

@@ -41,6 +41,7 @@ public class BuyerDashboardActivity extends AppCompatActivity {
         setContentView(R.layout.activity_buyer_dashboard);
 
 
+
         // Open the buyer's saved favorites.
         findViewById(R.id.btnSaved).setOnClickListener(v -> {
             Intent intent = new Intent(

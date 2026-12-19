@@ -1,26 +1,45 @@
+
 rules_version = '2';
+
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // ==========================================
+    // USERS
+    // ==========================================
     match /users/{userId} {
       allow read: if request.auth != null;
-      allow write: if request.auth != null && request.auth.uid == userId;
 
+      allow create, update, delete: if request.auth != null
+        && request.auth.uid == userId;
+
+      // User favorites
       match /favorites/{listingId} {
         allow read, write: if request.auth != null
           && request.auth.uid == userId;
       }
 
+      // User shopping cart
       match /cart/{listingId} {
         allow read, write: if request.auth != null
           && request.auth.uid == userId;
       }
     }
 
+    // ==========================================
+    // LISTINGS
+    // ==========================================
     match /listings/{listingId} {
-      allow read: if request.auth != null;
+
+      // Allow authenticated users to retrieve individual
+      // listings and query the listings collection.
+      allow get, list: if request.auth != null;
+
+      // Sellers can create listings under their own UID.
       allow create: if request.auth != null
         && request.resource.data.sellerId == request.auth.uid;
+
+      // Only the listing owner can modify listings.
       allow update: if request.auth != null
         && resource.data.sellerId == request.auth.uid;
       allow delete: if request.auth != null
@@ -28,22 +47,22 @@ service cloud.firestore {
         && resource.data.status == 'Active';
     }
 
-
-    // Shared orders: buyers and sellers can only read their own orders.
+    // ==========================================
+    // ORDERS
+    // ==========================================
     match /orders/{orderId} {
 
+      // Buyers and sellers can read their own orders.
       allow read: if request.auth != null
         && (
           resource.data.buyerId == request.auth.uid
           || resource.data.sellerId == request.auth.uid
         );
 
-      // Orders are created by the trusted Cloud Function,
-      // not directly by the Android application.
+      // Orders are created by the trusted Cloud Function.
       allow create: if false;
 
-      // Only the seller can update the order status.
-      // Other order information must remain unchanged.
+      // Only sellers can update permitted order fields.
       allow update: if request.auth != null
         && resource.data.sellerId == request.auth.uid
         && request.resource.data.diff(resource.data)
@@ -69,6 +88,5 @@ service cloud.firestore {
       // Orders cannot be deleted directly by app users.
       allow delete: if false;
     }
-
   }
 }

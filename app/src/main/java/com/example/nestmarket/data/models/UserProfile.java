@@ -23,6 +23,13 @@ public final class UserProfile {
         this.userType = userType == null ? "" : userType;
     }
 
+    private static String firstNonEmpty(String primary, String fallback) {
+        if (primary != null && !primary.isEmpty()) {
+            return primary;
+        }
+        return fallback;
+    }
+
     public static UserProfile fromDocument(DocumentSnapshot document) {
         return new UserProfile(
                 document.getId(),
@@ -30,7 +37,7 @@ public final class UserProfile {
                 document.getString("email"),
                 document.getString("phone"),
                 document.getString("location"),
-                document.getString("photoUrl"),
+                firstNonEmpty(document.getString("photoUrl"), document.getString("profileImageUrl")),
                 document.getString("userType")
         );
     }
