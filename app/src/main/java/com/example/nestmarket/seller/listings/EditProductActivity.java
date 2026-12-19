@@ -14,6 +14,7 @@ import androidx.activity.EdgeToEdge;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.PickVisualMediaRequest;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -44,6 +45,7 @@ public class EditProductActivity extends AppCompatActivity {
     private ShapeableImageView imgProduct;
     private RecyclerView rvPhotos;
     private MaterialButton btnSave;
+    private MaterialButton btnDelete;
     private EditText etTitle;
     private EditText etPrice;
     private EditText etDescription;
@@ -53,6 +55,7 @@ public class EditProductActivity extends AppCompatActivity {
     private PickupAddressController pickupAddress;
     private String listingId;
     private String sellerId;
+    private Listing currentListing;
 
     private final ActivityResultLauncher<PickVisualMediaRequest> pickPhotos =
             registerForActivityResult(new ActivityResultContracts.PickMultipleVisualMedia(8), uris -> {
@@ -79,6 +82,7 @@ public class EditProductActivity extends AppCompatActivity {
         imgProduct = findViewById(R.id.imgProduct);
         rvPhotos = findViewById(R.id.rvPhotos);
         btnSave = findViewById(R.id.btnSave);
+        btnDelete = findViewById(R.id.btnDelete);
         etTitle = findViewById(R.id.etTitle);
         etPrice = findViewById(R.id.etPrice);
         etDescription = findViewById(R.id.etDescription);
@@ -103,6 +107,7 @@ public class EditProductActivity extends AppCompatActivity {
         findViewById(R.id.btnAddPhoto).setOnClickListener(v -> pickPhotos.launch(imageRequest()));
         findViewById(R.id.btnSearchAddress).setOnClickListener(v -> searchAddress());
         btnSave.setOnClickListener(v -> saveListing());
+        btnDelete.setOnClickListener(v -> confirmDelete());
 
         listingId = getIntent().getStringExtra(Listing.EXTRA_ID);
         if (TextUtils.isEmpty(listingId)) {
@@ -134,7 +139,9 @@ public class EditProductActivity extends AppCompatActivity {
     }
 
     private void fill(Listing listing) {
+        currentListing = listing;
         sellerId = listing.sellerId;
+        btnDelete.setVisibility(ListingFilters.canDelete(listing) ? View.VISIBLE : View.GONE);
         existingImageUrls.clear();
         existingImageUrls.addAll(listing.imageUrls);
         etTitle.setText(listing.title);
@@ -163,6 +170,42 @@ public class EditProductActivity extends AppCompatActivity {
             status = "Available";
         }
         setupSpinner(spStatus, R.array.product_statuses, status);
+    }
+
+    private void confirmDelete() {
+        if (!ListingFilters.canDelete(currentListing)) {
+            Toast.makeText(this, "Only active listings can be deleted.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        new AlertDialog.Builder(this)
+                .setTitle("Delete listing")
+                .setMessage("This listing will be removed from NestMarket. This cannot be undone.")
+                .setPositiveButton("Delete", (dialog, which) -> deleteListing())
+                .setNegativeButton("Keep listing", null)
+                .show();
+    }
+
+    private void deleteListing() {
+        if (TextUtils.isEmpty(listingId) || TextUtils.isEmpty(sellerId)) {
+            Toast.makeText(this, "This listing is not saved yet.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        btnDelete.setEnabled(false);
+        btnDelete.setText("Deleting...");
+        listings.delete(listingId, sellerId, new ListingRepository.WriteCallback() {
+            @Override
+            public void onSuccess(String id) {
+                Toast.makeText(EditProductActivity.this, "Listing deleted.", Toast.LENGTH_SHORT).show();
+                finish();
+            }
+
+            @Override
+            public void onError(Exception error) {
+                btnDelete.setEnabled(true);
+                btnDelete.setText("Delete listing");
+                Toast.makeText(EditProductActivity.this, message(error), Toast.LENGTH_LONG).show();
+            }
+        });
     }
 
     private void saveListing() {
