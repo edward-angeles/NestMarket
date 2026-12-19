@@ -11,6 +11,8 @@
     <color name="accent_beige">#C49A70</color>
     <color name="divider">#E4DFD8</color>
     <color name="status_active">#798F81</color>
-    <color name="status_sold">#8E9390</color>
-    <color name="status_cancelled">#939393</color>
+    <color name="status_pending">#8E9390</color>
+    <color name="status_sold">#000000</color>
+    <color name="status_cancelled">#C4473A</color>
+    <color name="status_on_dark">#FFFFFF</color>
 </resources>

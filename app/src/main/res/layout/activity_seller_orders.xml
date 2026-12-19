@@ -9,6 +9,7 @@
     android:paddingStart="@dimen/screen_margin"
     android:paddingTop="28dp"
     android:paddingEnd="@dimen/screen_margin"
+    android:paddingBottom="16dp"
     tools:context=".seller.orders.SellerOrdersActivity">
 
     <com.google.android.material.button.MaterialButton
@@ -20,6 +21,7 @@
         android:text="&#8592; Back" />
 
     <TextView
+        android:id="@+id/txtOrdersTitle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"

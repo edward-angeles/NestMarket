@@ -11,8 +11,12 @@ import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.nestmarket.R;
+import com.example.nestmarket.data.models.Order;
 import com.example.nestmarket.data.models.SellerOrder;
+import com.example.nestmarket.seller.orders.SellerOrderMapper;
+import com.example.nestmarket.utils.ListingImages;
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.imageview.ShapeableImageView;
 
 import java.util.List;
 
@@ -49,14 +53,33 @@ public class SellerOrderAdapter extends RecyclerView.Adapter<SellerOrderAdapter.
         holder.txtStatus.setText(order.status);
         holder.txtStatus.setBackgroundTintList(ColorStateList.valueOf(
                 ContextCompat.getColor(holder.itemView.getContext(), statusColor(order.status))));
+        holder.txtStatus.setTextColor(ContextCompat.getColor(
+                holder.itemView.getContext(),
+                Order.STATUS_CANCELLED.equals(order.status)
+                        || Order.STATUS_COMPLETED.equals(order.status)
+                        ? R.color.status_on_dark
+                        : R.color.main_text));
         holder.txtReceived.setText(order.receivedAt);
         holder.txtItemName.setText(order.itemName);
         holder.txtPrice.setText(order.price);
         holder.txtBuyer.setText("Buyer: " + order.buyerName);
+        ListingImages.load(holder.imgItem, order.imageUrl);
         holder.divider.setVisibility(position == orders.size() - 1 ? View.GONE : View.VISIBLE);
         holder.itemView.setOnClickListener(v -> listener.onOrderClick(order));
         holder.btnContact.setOnClickListener(v -> listener.onContactBuyer(order));
-        holder.btnReady.setOnClickListener(v -> listener.onMarkReady(order));
+
+        if (SellerOrderMapper.canMarkReady(order.status)) {
+            holder.btnReady.setVisibility(View.VISIBLE);
+            holder.btnReady.setText("Mark ready for pickup");
+            holder.btnReady.setOnClickListener(v -> listener.onMarkReady(order));
+        } else if (SellerOrderMapper.canComplete(order.status)) {
+            holder.btnReady.setVisibility(View.VISIBLE);
+            holder.btnReady.setText("Mark completed");
+            holder.btnReady.setOnClickListener(v -> listener.onMarkReady(order));
+        } else {
+            holder.btnReady.setVisibility(View.GONE);
+            holder.btnReady.setOnClickListener(null);
+        }
     }
 
     @Override
@@ -65,13 +88,14 @@ public class SellerOrderAdapter extends RecyclerView.Adapter<SellerOrderAdapter.
     }
 
     private int statusColor(String status) {
-        if ("Pending".equals(status) || "New".equals(status)) {
+        if (Order.STATUS_PENDING.equals(status) || "New".equals(status)) {
             return R.color.status_active;
         }
-        if ("In progress".equals(status)) {
+        if (Order.STATUS_CONFIRMED.equals(status) || Order.STATUS_READY.equals(status)
+                || "In progress".equals(status)) {
             return R.color.accent_green;
         }
-        if ("Cancelled".equals(status)) {
+        if (Order.STATUS_CANCELLED.equals(status)) {
             return R.color.status_cancelled;
         }
         return R.color.status_sold;
@@ -84,6 +108,7 @@ public class SellerOrderAdapter extends RecyclerView.Adapter<SellerOrderAdapter.
         final TextView txtItemName;
         final TextView txtPrice;
         final TextView txtBuyer;
+        final ShapeableImageView imgItem;
         final MaterialButton btnContact;
         final MaterialButton btnReady;
         final View divider;
@@ -96,6 +121,7 @@ public class SellerOrderAdapter extends RecyclerView.Adapter<SellerOrderAdapter.
             txtItemName = itemView.findViewById(R.id.txtItemName);
             txtPrice = itemView.findViewById(R.id.txtPrice);
             txtBuyer = itemView.findViewById(R.id.txtBuyer);
+            imgItem = itemView.findViewById(R.id.imgItem);
             btnContact = itemView.findViewById(R.id.btnContact);
             btnReady = itemView.findViewById(R.id.btnReady);
             divider = itemView.findViewById(R.id.divider);
