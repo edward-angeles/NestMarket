@@ -3,6 +3,7 @@ package com.example.nestmarket.data.repositories;
 import android.net.Uri;
 
 import com.example.nestmarket.data.models.Listing;
+import com.example.nestmarket.seller.listings.ListingFilters;
 import com.google.android.gms.tasks.Task;
 import com.google.android.gms.tasks.Tasks;
 import com.google.firebase.firestore.DocumentSnapshot;
@@ -165,6 +166,44 @@ public final class ListingRepository {
     }
 
 
+    public void delete(String listingId, String sellerId, WriteCallback callback) {
+        if (listingId == null || listingId.trim().isEmpty()
+                || sellerId == null || sellerId.trim().isEmpty()) {
+            callback.onError(new Exception("Invalid listing."));
+            return;
+        }
+        get(listingId, new ListingCallback() {
+            @Override
+            public void onResult(Listing listing) {
+                if (!sellerId.equals(listing.sellerId)) {
+                    callback.onError(new Exception("You can only delete your own listings."));
+                    return;
+                }
+                if (!ListingFilters.canDelete(listing)) {
+                    callback.onError(new Exception("Only active listings can be deleted."));
+                    return;
+                }
+                deletePhotosThenDocument(listing, callback);
+            }
+
+            @Override
+            public void onError(Exception error) {
+                callback.onError(error);
+            }
+        });
+    }
+
+    public void updateStatus(String listingId, String status, WriteCallback callback) {
+        if (listingId == null || listingId.trim().isEmpty()) {
+            callback.onError(new Exception("Invalid listing."));
+            return;
+        }
+        db.collection("listings").document(listingId)
+                .update("status", status)
+                .addOnSuccessListener(unused -> callback.onSuccess(listingId))
+                .addOnFailureListener(callback::onError);
+    }
+
     public void get(String listingId, ListingCallback callback) {
         db.collection("listings").document(listingId).get()
                 .addOnSuccessListener(document -> {
@@ -266,6 +305,30 @@ public final class ListingRepository {
         Collections.sort(listings, (left, right) ->
                 Long.compare(right.createdAtMillis, left.createdAtMillis));
         return listings;
+    }
+
+    private void deletePhotosThenDocument(Listing listing, WriteCallback callback) {
+        StorageReference folder = storage.getReference()
+                .child("listings")
+                .child(listing.sellerId)
+                .child(listing.id);
+        folder.listAll()
+                .addOnSuccessListener(list -> {
+                    List<Task<Void>> deletes = new ArrayList<>();
+                    for (StorageReference item : list.getItems()) {
+                        deletes.add(item.delete());
+                    }
+                    Tasks.whenAll(deletes)
+                            .addOnCompleteListener(task -> deleteDocument(listing.id, callback));
+                })
+                .addOnFailureListener(error -> deleteDocument(listing.id, callback));
+    }
+
+    private void deleteDocument(String listingId, WriteCallback callback) {
+        db.collection("listings").document(listingId)
+                .delete()
+                .addOnSuccessListener(unused -> callback.onSuccess(listingId))
+                .addOnFailureListener(callback::onError);
     }
 
     private interface UrlCallback {
