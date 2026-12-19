@@ -2,14 +2,20 @@ package com.example.nestmarket.buyer.profile;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.example.nestmarket.authentication.LoginActivity;
+import com.bumptech.glide.Glide;
 import com.example.nestmarket.R;
+import com.example.nestmarket.authentication.LoginActivity;
+import com.example.nestmarket.buyer.cart.BuyerCartActivity;
+import com.example.nestmarket.buyer.favorites.BuyerFavoritesActivity;
+import com.example.nestmarket.buyer.orders.BuyerPendingOrdersActivity;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -19,6 +25,7 @@ public class BuyerProfileActivity extends AppCompatActivity {
     private TextView txtProfileName;
     private TextView txtProfileEmail;
     private TextView txtProfileInitial;
+    private ImageView imgProfilePhoto;
 
     private Button btnEditProfile;
     private Button btnLogout;
@@ -31,23 +38,19 @@ public class BuyerProfileActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_buyer_profile);
 
-        // Initialize db
         mAuth = FirebaseAuth.getInstance();
         db = FirebaseFirestore.getInstance();
 
         txtProfileName = findViewById(R.id.txtProfileName);
         txtProfileEmail = findViewById(R.id.txtProfileEmail);
         txtProfileInitial = findViewById(R.id.txtProfileInitial);
+        imgProfilePhoto = findViewById(R.id.imgProfilePhoto);
 
         btnEditProfile = findViewById(R.id.btnEditProfile);
         btnLogout = findViewById(R.id.btnLogout);
 
         findViewById(R.id.btnBack).setOnClickListener(v -> finish());
 
-        // Load user info
-        loadBuyerProfile();
-
-        // edit btn
         btnEditProfile.setOnClickListener(v -> {
             Intent intent = new Intent(
                     BuyerProfileActivity.this,
@@ -56,7 +59,24 @@ public class BuyerProfileActivity extends AppCompatActivity {
             startActivity(intent);
         });
 
-        // Logout btn
+        findViewById(R.id.btnMyOrders).setOnClickListener(v ->
+                startActivity(new Intent(
+                        BuyerProfileActivity.this,
+                        BuyerPendingOrdersActivity.class
+                )));
+
+        findViewById(R.id.btnMyFavorites).setOnClickListener(v ->
+                startActivity(new Intent(
+                        BuyerProfileActivity.this,
+                        BuyerFavoritesActivity.class
+                )));
+
+        findViewById(R.id.btnMyCart).setOnClickListener(v ->
+                startActivity(new Intent(
+                        BuyerProfileActivity.this,
+                        BuyerCartActivity.class
+                )));
+
         btnLogout.setOnClickListener(v -> {
             mAuth.signOut();
 
@@ -84,8 +104,6 @@ public class BuyerProfileActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-
-        // Refresh profile information whenever this screen becomes active.
         loadBuyerProfile();
     }
 
@@ -102,10 +120,8 @@ public class BuyerProfileActivity extends AppCompatActivity {
             return;
         }
 
-        String userId = currentUser.getUid();
-
         db.collection("users")
-                .document(userId)
+                .document(currentUser.getUid())
                 .get()
                 .addOnSuccessListener(documentSnapshot -> {
 
@@ -113,6 +129,7 @@ public class BuyerProfileActivity extends AppCompatActivity {
 
                         String name = documentSnapshot.getString("fullName");
                         String email = documentSnapshot.getString("email");
+                        String photoUrl = documentSnapshot.getString("profileImageUrl");
 
                         if (name != null && !name.isEmpty()) {
                             txtProfileName.setText(name);
@@ -124,9 +141,20 @@ public class BuyerProfileActivity extends AppCompatActivity {
                         if (email != null) {
                             txtProfileEmail.setText(email);
                         } else if (currentUser.getEmail() != null) {
-                            txtProfileEmail.setText(
-                                    currentUser.getEmail()
-                            );
+                            txtProfileEmail.setText(currentUser.getEmail());
+                        }
+
+                        if (photoUrl != null && !photoUrl.isEmpty()) {
+                            Glide.with(this)
+                                    .load(photoUrl)
+                                    .centerCrop()
+                                    .into(imgProfilePhoto);
+
+                            imgProfilePhoto.setVisibility(View.VISIBLE);
+                            txtProfileInitial.setVisibility(View.GONE);
+                        } else {
+                            imgProfilePhoto.setVisibility(View.GONE);
+                            txtProfileInitial.setVisibility(View.VISIBLE);
                         }
 
                     } else {
@@ -137,12 +165,11 @@ public class BuyerProfileActivity extends AppCompatActivity {
                         ).show();
                     }
                 })
-                .addOnFailureListener(e -> {
-                    Toast.makeText(
-                            this,
-                            "Unable to load profile: " + e.getMessage(),
-                            Toast.LENGTH_LONG
-                    ).show();
-                });
+                .addOnFailureListener(e ->
+                        Toast.makeText(
+                                this,
+                                "Unable to load profile: " + e.getMessage(),
+                                Toast.LENGTH_LONG
+                        ).show());
     }
 }

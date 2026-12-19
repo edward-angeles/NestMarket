@@ -29,24 +29,39 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
+            android:layout_marginBottom="28dp"
             android:text="My Profile"
             android:textColor="@color/primary_green"
             android:textSize="26sp"
-            android:textStyle="bold"
-            android:layout_marginBottom="28dp" />
+            android:textStyle="bold" />
 
-
-        <TextView
-            android:id="@+id/txtProfileInitial"
+        <FrameLayout
             android:layout_width="100dp"
             android:layout_height="100dp"
             android:layout_gravity="center_horizontal"
             android:background="@drawable/bg_accent_button"
-            android:gravity="center"
-            android:text="J"
-            android:textColor="@color/card_white"
-            android:textSize="38sp"
-            android:textStyle="bold" />
+            android:clipToOutline="true">
+
+            <TextView
+                android:id="@+id/txtProfileInitial"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:text="J"
+                android:textColor="@color/card_white"
+                android:textSize="38sp"
+                android:textStyle="bold" />
+
+            <ImageView
+                android:id="@+id/imgProfilePhoto"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="centerCrop"
+                android:visibility="gone"
+                tools:src="@tools:sample/avatars"
+                tools:visibility="visible" />
+
+        </FrameLayout>
 
         <TextView
             android:id="@+id/txtProfileName"
@@ -55,10 +70,10 @@
             android:layout_marginTop="16dp"
             android:gravity="center"
             android:text="John Smith"
-            tools:text="John Smith"
             android:textColor="@color/main_text"
             android:textSize="22sp"
-            android:textStyle="bold" />
+            android:textStyle="bold"
+            tools:text="John Smith" />
 
         <TextView
             android:id="@+id/txtProfileEmail"
@@ -67,9 +82,9 @@
             android:layout_marginTop="6dp"
             android:gravity="center"
             android:text="john@email.com"
-            tools:text="john@email.com"
             android:textColor="@color/secondary_text"
-            android:textSize="14sp" />
+            android:textSize="14sp"
+            tools:text="john@email.com" />
 
         <Button
             android:id="@+id/btnEditProfile"
@@ -83,7 +98,6 @@
             android:textColor="@color/card_white"
             android:textSize="15sp" />
 
-
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -95,13 +109,16 @@
             android:textStyle="bold" />
 
         <LinearLayout
+            android:id="@+id/btnMyOrders"
             android:layout_width="match_parent"
             android:layout_height="60dp"
+            android:layout_marginBottom="10dp"
+            android:background="@drawable/bg_input"
+            android:clickable="true"
+            android:focusable="true"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:background="@drawable/bg_input"
-            android:paddingHorizontal="16dp"
-            android:layout_marginBottom="10dp">
+            android:paddingHorizontal="16dp">
 
             <TextView
                 android:layout_width="0dp"
@@ -119,15 +136,17 @@
                 android:textSize="28sp" />
         </LinearLayout>
 
-
         <LinearLayout
+            android:id="@+id/btnMyFavorites"
             android:layout_width="match_parent"
             android:layout_height="60dp"
+            android:layout_marginBottom="10dp"
+            android:background="@drawable/bg_input"
+            android:clickable="true"
+            android:focusable="true"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:background="@drawable/bg_input"
-            android:paddingHorizontal="16dp"
-            android:layout_marginBottom="10dp">
+            android:paddingHorizontal="16dp">
 
             <TextView
                 android:layout_width="0dp"
@@ -146,13 +165,16 @@
         </LinearLayout>
 
         <LinearLayout
+            android:id="@+id/btnMyCart"
             android:layout_width="match_parent"
             android:layout_height="60dp"
+            android:layout_marginBottom="10dp"
+            android:background="@drawable/bg_input"
+            android:clickable="true"
+            android:focusable="true"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:background="@drawable/bg_input"
-            android:paddingHorizontal="16dp"
-            android:layout_marginBottom="10dp">
+            android:paddingHorizontal="16dp">
 
             <TextView
                 android:layout_width="0dp"
@@ -169,7 +191,6 @@
                 android:textColor="@color/primary_green"
                 android:textSize="28sp" />
         </LinearLayout>
-
 
         <Button
             android:id="@+id/btnLogout"
