@@ -1,0 +1,14 @@
+## Copy this file to local.properties and fill in your local values.
+## local.properties is gitignored and must not be committed.
+
+sdk.dir=C\:\\Users\\YOUR_USER\\AppData\\Local\\Android\\Sdk
+
+# Google Maps / Places API key for Canadian listing address search.
+# 1. Open Google Cloud Console and select project nestmarket-4e226.
+# 2. Enable billing, Maps SDK for Android, and Places API (New).
+# 3. Create an API key and restrict it to:
+#    - Android apps: package com.example.nestmarket
+#    - Debug SHA-1: 0B:B5:39:AF:B8:F7:B1:F6:99:80:70:F8:72:CA:94:2E:40:41:D5:EF
+#    - APIs: Maps SDK for Android and Places API (New)
+# 4. Paste the key below.
+MAPS_API_KEY=paste_your_key_here

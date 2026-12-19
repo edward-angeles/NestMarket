@@ -63,14 +63,13 @@
             android:name=".authentication.ForgotPassword"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".ExampleMap"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-
         <meta-data
-            android:name="com.google.android.gms.maps.MapsInitializer.API_KEY"
-            android:value="YOUR_API_KEY" />
+            android:name="com.google.android.geo.API_KEY"
+            android:value="${MAPS_API_KEY}" />
+
+        <uses-library
+            android:name="org.apache.http.legacy"
+            android:required="false" />
 
         <activity
             android:name=".seller.dashboard.SellerDashboard"
