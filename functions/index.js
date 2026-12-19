@@ -1,11 +1,13 @@
 
 // Firebase Admin gives Cloud Functions access to Firestore.
 const { initializeApp } = require("firebase-admin/app");
+const { getAuth } = require("firebase-admin/auth");
 const {
     getFirestore,
     FieldValue,
     Timestamp
 } = require("firebase-admin/firestore");
+const { getStorage } = require("firebase-admin/storage");
 
 // Firebase Functions v2 imports.
 const { setGlobalOptions } = require("firebase-functions");
@@ -23,7 +25,9 @@ const Stripe = require("stripe");
 const { randomUUID } = require("crypto");
 
 // Initialize Firebase Admin.
-initializeApp();
+initializeApp({
+    storageBucket: "nestmarket-4e226.firebasestorage.app"
+});
 // Connect to the local Firestore emulator during local development.
 if (process.env.FUNCTIONS_EMULATOR === "true") {
     process.env.FIRESTORE_EMULATOR_HOST = "127.0.0.1:8080";
@@ -778,6 +782,113 @@ async function finalizeCheckout(paymentIntent) {
  * Android cannot create paid orders simply by reporting success.
  */
 
+
+async function deleteDocs(docs) {
+    for (let index = 0; index < docs.length; index += 400) {
+        const batch = db.batch();
+        docs.slice(index, index + 400).forEach((document) => {
+            batch.delete(document.ref);
+        });
+        await batch.commit();
+    }
+}
+
+async function deleteQuery(query) {
+    const snapshot = await query.get();
+    await deleteDocs(snapshot.docs);
+    return snapshot.docs;
+}
+
+async function deleteStoragePrefix(prefix) {
+    try {
+        await getStorage().bucket().deleteFiles({ prefix: prefix });
+    } catch (error) {
+        console.error("Storage cleanup failed for", prefix, error);
+    }
+}
+
+/**
+ * Permanently deletes the signed-in user's account and related records.
+ * Uses the Admin SDK so orders and other protected documents can be removed.
+ */
+exports.deleteAccount = onCall(
+    {
+        region: REGION,
+        timeoutSeconds: 120
+    },
+    async (request) => {
+        if (!request.auth) {
+            throw new HttpsError(
+                "unauthenticated",
+                "You must be logged in to delete your account."
+            );
+        }
+
+        const userId = request.auth.uid;
+        const userRef = db.collection("users").doc(userId);
+
+        try {
+            await deleteQuery(userRef.collection("cart"));
+            await deleteQuery(userRef.collection("favorites"));
+
+            const listingDocs = await deleteQuery(
+                db.collection("listings").where("sellerId", "==", userId)
+            );
+            const listingIds = listingDocs.map((document) => document.id);
+
+            if (listingIds.length > 0) {
+                const listingIdSet = new Set(listingIds);
+                const cartSnapshot = await db.collectionGroup("cart").get();
+                await deleteDocs(
+                    cartSnapshot.docs.filter((document) => listingIdSet.has(document.id))
+                );
+                const favoriteSnapshot = await db.collectionGroup("favorites").get();
+                await deleteDocs(
+                    favoriteSnapshot.docs.filter((document) => listingIdSet.has(document.id))
+                );
+
+                for (const listingId of listingIds) {
+                    await deleteQuery(
+                        checkoutSessionsRef.where("listingIds", "array-contains", listingId)
+                    );
+                }
+            }
+
+            await deleteQuery(db.collection("orders").where("buyerId", "==", userId));
+            await deleteQuery(db.collection("orders").where("sellerId", "==", userId));
+            await deleteQuery(checkoutSessionsRef.where("buyerId", "==", userId));
+
+            const reservedListings = await db
+                .collection("listings")
+                .where("reservationBuyerId", "==", userId)
+                .get();
+            for (let index = 0; index < reservedListings.docs.length; index += 400) {
+                const batch = db.batch();
+                reservedListings.docs.slice(index, index + 400).forEach((document) => {
+                    batch.update(document.ref, {
+                        reservationBuyerId: FieldValue.delete(),
+                        reservationExpiresAt: FieldValue.delete(),
+                        reservationCheckoutId: FieldValue.delete()
+                    });
+                });
+                await batch.commit();
+            }
+
+            await deleteStoragePrefix("listings/" + userId + "/");
+            await deleteStoragePrefix("profiles/" + userId + "/");
+            await userRef.delete();
+            await getAuth().deleteUser(userId);
+
+            return { deleted: true };
+        } catch (error) {
+            console.error("Account deletion failed:", error);
+            throw new HttpsError(
+                "internal",
+                "Could not delete this account."
+            );
+        }
+    }
+);
 
 exports.confirmPayment = onCall(
     {
