@@ -18,24 +18,20 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import com.google.firebase.FirebaseApp;
 public final class ListingRepository {
 
     public interface ListingsCallback {
         void onResult(List<Listing> listings);
-
         void onError(Exception error);
     }
 
     public interface ListingCallback {
         void onResult(Listing listing);
-
         void onError(Exception error);
     }
 
     public interface WriteCallback {
         void onSuccess(String listingId);
-
         void onError(Exception error);
     }
 
@@ -49,25 +45,28 @@ public final class ListingRepository {
     public void create(String sellerId, String title, String price, String category,
                        String condition, String description, String pickupArea,
                        List<Uri> photos, WriteCallback callback) {
+
         String listingId = db.collection("listings").document().getId();
+
         upload(sellerId, listingId, photos, urls -> write(
                 listingId, sellerId, title, price, "Active", category, condition,
                 description, pickupArea, urls, true, callback
         ), callback);
-
-
     }
 
     public void update(String listingId, String sellerId, String title, String price,
                        String status, String category, String condition, String description,
                        String pickupArea, List<String> existingUrls, List<Uri> newPhotos,
                        WriteCallback callback) {
+
         String storedStatus = "Available".equals(status) ? "Active" : status;
+
         if (newPhotos == null || newPhotos.isEmpty()) {
             write(listingId, sellerId, title, price, storedStatus, category, condition,
                     description, pickupArea, existingUrls, false, callback);
             return;
         }
+
         upload(sellerId, listingId, newPhotos, urls -> write(
                 listingId, sellerId, title, price, storedStatus, category, condition,
                 description, pickupArea, urls, false, callback
@@ -78,51 +77,13 @@ public final class ListingRepository {
         db.collection("listings")
                 .whereEqualTo("sellerId", sellerId)
                 .get()
-                .addOnSuccessListener(snapshot -> callback.onResult(sorted(snapshot.getDocuments())))
+                .addOnSuccessListener(snapshot ->
+                        callback.onResult(sorted(snapshot.getDocuments())))
                 .addOnFailureListener(callback::onError);
     }
 
-//    public void activeListings(ListingsCallback callback) {
-//        db.collection("listings")
-//                .whereEqualTo("status", "Active")
-//                .get()
-//                .addOnSuccessListener(snapshot -> callback.onResult(sorted(snapshot.getDocuments())))
-//                .addOnFailureListener(callback::onError);
-//    }
-
-    public void testKnownListing() {
-        String listingId = "RZ6iuICSoXVDFOTkb0tg";
-
-        db.collection("listings")
-                .document(listingId).get(
-                        com.google.firebase.firestore.Source.SERVER
-                )
-                .addOnSuccessListener(document -> {
-                    android.util.Log.d("LISTING_DEBUG",
-                            "Project: " + db.getApp().getOptions().getProjectId());
-
-                    android.util.Log.d("LISTING_DEBUG",
-                            "Project number: " +
-                                    db.getApp().getOptions().getGcmSenderId());
-
-                    android.util.Log.d("LISTING_DEBUG",
-                            "Document path: " + document.getReference().getPath());
-
-                    android.util.Log.d("LISTING_DEBUG",
-                            "Document exists: " + document.exists());
-
-                    android.util.Log.d("LISTING_DEBUG",
-                            "Document data: " + document.getData());
-                })
-                .addOnFailureListener(error ->
-                        android.util.Log.e("LISTING_DEBUG",
-                                "Direct document read failed", error));
-    }
-
-
     public void activeListings(ListingsCallback callback) {
 
-        // Retrieve listings that are marked as Active.
         db.collection("listings")
                 .whereEqualTo("status", "Active")
                 .get()
@@ -159,7 +120,6 @@ public final class ListingRepository {
                 .addOnFailureListener(callback::onError);
     }
 
-
     public void get(String listingId, ListingCallback callback) {
         db.collection("listings").document(listingId).get()
                 .addOnSuccessListener(document -> {
@@ -167,16 +127,19 @@ public final class ListingRepository {
                         callback.onError(new Exception("Listing not found"));
                         return;
                     }
+
                     callback.onResult(Listing.fromDocument(document));
                 })
                 .addOnFailureListener(callback::onError);
     }
 
     public void sellerName(String sellerId, NameCallback callback) {
+
         if (sellerId == null || sellerId.isEmpty()) {
             callback.onResult("");
             return;
         }
+
         db.collection("users").document(sellerId).get()
                 .addOnSuccessListener(document -> {
                     String name = document.getString("fullName");
@@ -189,7 +152,9 @@ public final class ListingRepository {
                        String status, String category, String condition, String description,
                        String pickupArea, List<String> imageUrls, boolean creating,
                        WriteCallback callback) {
+
         Map<String, Object> data = new HashMap<>();
+
         data.put("sellerId", sellerId);
         data.put("title", title);
         data.put("price", price);
@@ -199,9 +164,11 @@ public final class ListingRepository {
         data.put("description", description);
         data.put("pickupArea", pickupArea);
         data.put("imageUrls", imageUrls == null ? new ArrayList<>() : imageUrls);
+
         if (creating) {
             data.put("createdAt", FieldValue.serverTimestamp());
         }
+
         db.collection("listings").document(listingId)
                 .set(data, SetOptions.merge())
                 .addOnSuccessListener(unused -> callback.onSuccess(listingId))
@@ -210,35 +177,47 @@ public final class ListingRepository {
 
     private void upload(String sellerId, String listingId, List<Uri> photos,
                         UrlCallback onSuccess, WriteCallback onError) {
+
         if (photos == null || photos.isEmpty()) {
             onSuccess.onUrls(new ArrayList<>());
             return;
         }
+
         List<Task<Uri>> uploads = new ArrayList<>();
+
         for (int index = 0; index < photos.size(); index++) {
+
             StorageReference file = storage.getReference()
                     .child("listings")
                     .child(sellerId)
                     .child(listingId)
                     .child(index + ".jpg");
+
             Uri photo = photos.get(index);
+
             uploads.add(file.putFile(photo).continueWithTask(task -> {
+
                 if (!task.isSuccessful()) {
                     Exception error = task.getException();
                     throw error != null ? error : new Exception("Photo upload failed");
                 }
+
                 return file.getDownloadUrl();
             }));
         }
+
         Tasks.whenAllSuccess(uploads).addOnSuccessListener(results -> {
+
             List<String> urls = new ArrayList<>();
+
             for (Object result : results) {
                 urls.add(String.valueOf(result));
             }
+
             onSuccess.onUrls(urls);
+
         }).addOnFailureListener(onError::onError);
     }
-
 
     private List<Listing> sortedListings(List<Listing> listings) {
 
@@ -251,11 +230,14 @@ public final class ListingRepository {
     private List<Listing> sorted(List<DocumentSnapshot> documents) {
 
         List<Listing> listings = new ArrayList<>();
+
         for (DocumentSnapshot document : documents) {
             listings.add(Listing.fromDocument(document));
         }
+
         Collections.sort(listings, (left, right) ->
                 Long.compare(right.createdAtMillis, left.createdAtMillis));
+
         return listings;
     }
 
